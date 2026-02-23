@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+        "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+
+        <!-- Performance -->
+        <key>CADisableMinimumFrameDurationOnPhone</key>
+        <true/>
+
+        <!-- Fonts -->
+        <key>UIAppFonts</key>
+        <array>
+            <string>Inter-Regular.ttf</string>
+            <string>Inter-Medium.ttf</string>
+            <string>Inter-SemiBold.ttf</string>
+            <string>Inter-Bold.ttf</string>
+        </array>
+
+        <!-- Permissions -->
+        <key>NSCameraUsageDescription</key>
+        <string>Camera is required to capture store photos</string>
+
+        <key>NSPhotoLibraryUsageDescription</key>
+        <string>Gallery access is required to select store photos</string>
+
+        <key>NSLocationWhenInUseUsageDescription</key>
+        <string>Location is required to capture site coordinates</string>
+
+        <!-- 🔓 Allow HTTP for backend IP -->
+        <key>NSAppTransportSecurity</key>
+        <dict>
+            <key>NSExceptionDomains</key>
+            <dict>
+                <key>65.2.82.192</key>
+                <dict>
+                    <key>NSExceptionAllowsInsecureHTTPLoads</key>
+                    <true/>
+                    <key>NSIncludesSubdomains</key>
+                    <false/>
+                </dict>
+            </dict>
+        </dict>
+
+    </dict>
+</plist>
