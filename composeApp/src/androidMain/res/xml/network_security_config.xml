@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    All API hosts use HTTPS — no cleartext exceptions needed.
+    Add domain-config entries here only if a specific host requires HTTP.
+-->
 <network-security-config>
-
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">65.2.82.192</domain>
-    </domain-config>
-
 </network-security-config>
