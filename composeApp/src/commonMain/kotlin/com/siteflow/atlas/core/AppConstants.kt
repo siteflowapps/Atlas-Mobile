@@ -13,6 +13,14 @@ object AppConstants {
     object Endpoints {
         const val LOGIN = "/auth/login"
         const val REFRESH_TOKEN = "/auth/refresh"
+
+        // Base URL already includes "/api/v1" (see AppEnvironment.baseUrl).
+        const val DASHBOARD              = "/dashboard"
+        const val AUTH_ME                = "/auth/me"
+        const val BUDGET_WALLET          = "/budget/wallet"
+        const val PRS                    = "/prs"
+        const val NOTIFICATIONS_IN_APP   = "/notifications/in-app"
+        const val NOTIFICATIONS_UNREAD   = "/notifications/in-app/unread-count"
     }
 
     object HttpStatus {

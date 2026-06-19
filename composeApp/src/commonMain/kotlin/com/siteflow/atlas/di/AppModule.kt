@@ -2,14 +2,23 @@ package com.siteflow.atlas.di
 
 // import com.siteflow.atlas.di.campaignModule
 // import com.siteflow.atlas.di.installationModule
+import com.siteflow.atlas.budget.di.budgetModule
+import com.siteflow.atlas.dashboard.di.dashboardModule
 import com.siteflow.atlas.login.di.loginModule
-// import com.siteflow.atlas.di.profileModule
+import com.siteflow.atlas.notifications.di.notificationModule
+import com.siteflow.atlas.profile.di.profileModule
+import com.siteflow.atlas.prs.di.prsModule
 // import com.siteflow.atlas.di.recceModule
 
 val appModules = listOf(
     coroutineModule,
     viewModelModule,
     loginModule,
+    dashboardModule,
+    budgetModule,
+    prsModule,
+    notificationModule,
+    profileModule,
 //    campaignModule,
 //    recceModule,
 //    installationModule,

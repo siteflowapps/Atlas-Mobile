@@ -1,0 +1,38 @@
+package com.siteflow.atlas.core.domain.model
+
+import com.siteflow.atlas.core.presentation.components.pill.StatusTone
+
+/**
+ * PR lifecycle status shared across the dashboard, PR list and PO tracker.
+ * Labels/tones mirror the web app's `PR_STATUS_LABEL` / `PR_STATUS_PILL`.
+ * Unknown keys map to [UNKNOWN] so a new backend status renders safely.
+ */
+enum class PrStatus(val apiKey: String, val label: String, val tone: StatusTone) {
+    DRAFT("DRAFT", "Draft", StatusTone.Neutral),
+    PENDING_L1("PENDING_L1", "Pending L1", StatusTone.Warning),
+    PENDING_L2("PENDING_L2", "Pending L2", StatusTone.Warning),
+    CLARIFICATION("CLARIFICATION", "Clarification", StatusTone.Warning),
+    APPROVED("APPROVED", "Approved", StatusTone.Success),
+    PO_PENDING("PO_PENDING", "PO pending", StatusTone.Info),
+    PO_ENTERED("PO_ENTERED", "PO entered", StatusTone.Info),
+    L2_RELEASED("L2_RELEASED", "L2 released", StatusTone.Success),
+    L4_RELEASED("L4_RELEASED", "L4 released", StatusTone.Success),
+    INVOICING("INVOICING", "Invoicing", StatusTone.Info),
+    SHORT_CLOSE_PENDING("SHORT_CLOSE_PENDING", "Short-close pending", StatusTone.Warning),
+    SHORT_CLOSED("SHORT_CLOSED", "Short closed", StatusTone.Neutral),
+    CLOSED("CLOSED", "Closed", StatusTone.Neutral),
+    REJECTED("REJECTED", "Rejected", StatusTone.Danger),
+    UNKNOWN("", "Unknown", StatusTone.Neutral);
+
+    /** Terminal statuses don't count toward "open" work. */
+    val isTerminal: Boolean get() = this == CLOSED || this == REJECTED || this == SHORT_CLOSED
+
+    /** Statuses in the PO lifecycle (used by the PO Tracker view). */
+    val isPoStage: Boolean
+        get() = this == PO_PENDING || this == PO_ENTERED || this == L2_RELEASED ||
+            this == L4_RELEASED || this == INVOICING
+
+    companion object {
+        fun fromKey(key: String): PrStatus = entries.firstOrNull { it.apiKey == key } ?: UNKNOWN
+    }
+}

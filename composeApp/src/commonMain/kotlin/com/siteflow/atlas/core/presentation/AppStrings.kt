@@ -29,6 +29,66 @@ object AppStrings {
     const val NAV_RECCE        = "Recce"
     const val NAV_INSTALLATION = "Installation"
     const val NAV_PROFILE      = "Profile"
+    const val NAV_HOME         = "Home"
+    const val NAV_MY_PRS       = "My PRs"
+    const val NAV_PO_TRACKER   = "PO Tracker"
+    const val NAV_BUDGET       = "Budget"
+
+    // ── Dashboard (ME — Home) ─────────────────────────────
+    const val DASH_GREETING_PREFIX = "Welcome back"
+
+    const val DASH_JOBS_TITLE          = "My Jobs"
+    const val DASH_JOBS_AWAITING_VENDOR = "Awaiting vendor"
+    const val DASH_JOBS_READY_REVIEW    = "Ready to review"
+    const val DASH_JOBS_CONVERTED       = "Converted"
+
+    const val DASH_PRS_TITLE      = "My PRs"
+    const val DASH_PRS_BY_STATUS  = "By status"
+    const val DASH_PRS_OPEN       = "Open"
+    const val DASH_PRS_TOTAL      = "Total"
+
+    // Quick actions (static navigation — not data-backed)
+    const val DASH_ACTION_RAISE_PR        = "Raise PR"
+    const val DASH_ACTION_RAISE_PR_SUB    = "New requisition"
+    const val DASH_ACTION_SUBMIT_INVOICE     = "Submit Invoice"
+    const val DASH_ACTION_SUBMIT_INVOICE_SUB = "Against a released PO"
+
+    const val DASH_EMPTY_PRS = "No PRs yet"
+
+    const val DASH_SPEND_TITLE      = "MY BUDGET"
+    const val DASH_AVAILABLE        = "Available"
+    const val DASH_SANCTIONED       = "Sanctioned"
+    const val DASH_LEGEND_COMMITTED = "Committed"
+    const val DASH_LEGEND_ACTUALS   = "Actuals"
+    const val DASH_LEGEND_AVAILABLE = "Available"
+    const val DASH_RECENT_ACTIVITY  = "Recent Activity"
+
+    // ── Budget screen ─────────────────────────────────────
+    const val BUDGET_TITLE          = "Budget Wallet"
+    const val BUDGET_FY             = "FY"
+    const val BUDGET_COMMITTED      = "Committed"
+    const val BUDGET_ACTUALS        = "Actuals"
+    const val BUDGET_AVAILABLE      = "Available"
+    const val BUDGET_SANCTIONED     = "Sanctioned"
+    const val BUDGET_MONTHLY        = "Monthly breakup"
+
+    // ── PRs screen ────────────────────────────────────────
+    const val PRS_TITLE        = "My PRs"
+    const val PRS_EMPTY        = "No purchase requests yet"
+    const val PO_TRACKER_TITLE = "PO Tracker"
+    const val PO_TRACKER_EMPTY = "No POs in progress"
+
+    // ── Profile screen ────────────────────────────────────
+    const val PROFILE_TITLE     = "Profile"
+    const val PROFILE_ROLE      = "Role"
+    const val PROFILE_EMAIL     = "Email"
+    const val PROFILE_BUSINESS  = "Business"
+    const val PROFILE_REPORTS_TO = "Reports to"
+    const val PROFILE_LOGOUT    = "Log out"
+
+    // Coming-soon placeholder tabs
+    const val COMING_SOON_TITLE = "Coming soon"
+    const val COMING_SOON_DESC  = "This section is not available yet."
 
     // ── Common Field Labels ───────────────────────────────
     const val FIELD_NAME        = "Name"
