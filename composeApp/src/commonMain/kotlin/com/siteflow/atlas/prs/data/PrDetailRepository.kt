@@ -1,0 +1,42 @@
+package com.siteflow.atlas.prs.data
+
+import com.siteflow.atlas.core.data.networking.error.ApiError
+import com.siteflow.atlas.core.data.networking.result.NetworkResult
+import com.siteflow.atlas.core.presentation.AppStrings
+import com.siteflow.atlas.prs.data.dto.toDomain
+import com.siteflow.atlas.prs.domain.model.PrDetail
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+
+/**
+ * Aggregates the PR detail screen: `/prs/{ref}` drives the result (loading/error),
+ * while `/invoices` and `/short-close/summary` are best-effort enrichment fetched
+ * in parallel — a failure there leaves an empty list / null rather than failing
+ * the whole screen.
+ */
+class PrDetailRepository(private val api: PrDetailApi) {
+
+    suspend fun getPrDetail(ref: String): NetworkResult<PrDetail, ApiError> = coroutineScope {
+        val detailDeferred = async { api.getDetail(ref) }
+        val invoicesDeferred = async { api.getInvoices(ref) }
+        val shortCloseDeferred = async { api.getShortClose(ref) }
+
+        when (val detail = detailDeferred.await()) {
+            is NetworkResult.Error -> detail
+            is NetworkResult.Success -> {
+                val dto = detail.data
+                if (!dto.success || dto.data == null) {
+                    NetworkResult.Error(
+                        ApiError(-1, dto.error ?: dto.errorCode ?: AppStrings.ERROR_GENERIC)
+                    )
+                } else {
+                    val invoices = (invoicesDeferred.await() as? NetworkResult.Success)
+                        ?.data?.data.orEmpty().map { it.toDomain() }
+                    val shortClose = (shortCloseDeferred.await() as? NetworkResult.Success)
+                        ?.data?.data?.toDomain()
+                    NetworkResult.Success(dto.data.toDomain(invoices, shortClose))
+                }
+            }
+        }
+    }
+}

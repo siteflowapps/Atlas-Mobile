@@ -18,9 +18,36 @@ object AppConstants {
         const val DASHBOARD              = "/dashboard"
         const val AUTH_ME                = "/auth/me"
         const val BUDGET_WALLET          = "/budget/wallet"
+        const val JOBS                   = "/jobs"
         const val PRS                    = "/prs"
+        // Reference / master data (Raise PR form)
+        const val CATEGORIES             = "/categories"
+        const val BRANDS                 = "/brands"
+        const val BRAND_MANAGERS_SUFFIX  = "/managers"   // "$BRANDS/{id}/managers"
+        const val VENDORS                = "/vendors"
+        const val ACTIVITIES             = "/activities"
+        const val LOCATIONS              = "/locations"
+        // PR detail sub-resources — appended to "$PRS/{ref}".
+        const val PR_INVOICES_SUFFIX     = "/invoices"
+        const val PR_SHORT_CLOSE_SUFFIX  = "/short-close/summary"
         const val NOTIFICATIONS_IN_APP   = "/notifications/in-app"
         const val NOTIFICATIONS_UNREAD   = "/notifications/in-app/unread-count"
+    }
+
+    /** Query-parameter names + well-known values for list endpoints. */
+    object QueryParam {
+        const val QUEUE = "queue"
+        const val STATUS = "status"
+        const val PAGE = "page"
+        const val LIMIT = "limit"
+
+        /** `/prs` queue scoped to the signed-in user's own PRs. */
+        const val QUEUE_MINE = "mine"
+    }
+
+    object Headers {
+        /** Required on all mutating (POST/PUT/PATCH) requests. */
+        const val IDEMPOTENCY_KEY = "Idempotency-Key"
     }
 
     object HttpStatus {

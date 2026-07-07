@@ -1,5 +1,6 @@
 package com.siteflow.atlas.prs.presentation
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,10 +25,11 @@ import com.siteflow.atlas.prs.domain.model.PrSummary
 fun PrCard(
     pr: PrSummary,
     modifier: Modifier = Modifier,
+    onClick: () -> Unit = {},
 ) {
     val colors = MaterialTheme.appColors
 
-    AtlasCard(modifier = modifier) {
+    AtlasCard(modifier = modifier.clickable { onClick() }) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,

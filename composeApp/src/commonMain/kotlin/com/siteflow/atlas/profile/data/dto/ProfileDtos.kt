@@ -43,6 +43,7 @@ fun UserProfileDto.toDomain(): UserProfile = UserProfile(
     role = role,
     businessName = business?.name.orEmpty(),
     businessCode = business?.code.orEmpty(),
+    reportsToId = reportsTo?.id,
     reportsToName = reportsTo?.name,
     reportsToRole = reportsTo?.role,
 )

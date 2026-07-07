@@ -17,6 +17,8 @@ data class BudgetWallet(
     val actuals: Long,
     val available: Long,
     val months: List<MonthBudget>,
+    /** Available balance per budget type, e.g. {"ATL": 520000, "BTL": 300000}. */
+    val availableByBudgetType: Map<String, Long> = emptyMap(),
 ) {
     private fun frac(part: Long): Float =
         if (sanctioned > 0) (part.toFloat() / sanctioned).coerceIn(0f, 1f) else 0f

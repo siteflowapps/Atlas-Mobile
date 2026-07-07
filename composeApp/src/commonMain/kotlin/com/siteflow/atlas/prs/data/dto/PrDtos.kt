@@ -1,6 +1,7 @@
 package com.siteflow.atlas.prs.data.dto
 
 import com.siteflow.atlas.core.domain.model.PrStatus
+import com.siteflow.atlas.prs.domain.model.PrPage
 import com.siteflow.atlas.prs.domain.model.PrSummary
 import kotlinx.serialization.Serializable
 import kotlin.math.roundToLong
@@ -42,6 +43,7 @@ data class PrSummaryDto(
 )
 
 fun PrSummaryDto.toDomain(): PrSummary = PrSummary(
+    id = id,
     ref = ref,
     status = PrStatus.fromKey(status),
     amount = amountInr.roundToLong(),
@@ -51,4 +53,12 @@ fun PrSummaryDto.toDomain(): PrSummary = PrSummary(
     activityLabel = activityLabel,
     vendor = vendor,
     submittedAt = submittedAt,
+)
+
+fun PrPageDto.toDomain(): PrPage = PrPage(
+    items = content.map { it.toDomain() },
+    page = page,
+    totalPages = totalPages,
+    totalElements = totalElements,
+    isLastPage = last,
 )

@@ -19,6 +19,12 @@ data class BudgetWalletDto(
     val fy: String = "",
     val myBudget: BudgetBucketDto? = null,
     val monthlyBreakup: List<MonthBudgetDto> = emptyList(),
+    val byActivity: Map<String, ActivityBudgetDto> = emptyMap(),
+)
+
+@Serializable
+data class ActivityBudgetDto(
+    val myBudget: BudgetBucketDto? = null,
 )
 
 @Serializable
@@ -56,5 +62,6 @@ fun BudgetWalletDto.toDomain(): BudgetWallet {
                 available = it.available.roundToLong(),
             )
         },
+        availableByBudgetType = byActivity.mapValues { (_, v) -> (v.myBudget?.available ?: 0.0).roundToLong() },
     )
 }

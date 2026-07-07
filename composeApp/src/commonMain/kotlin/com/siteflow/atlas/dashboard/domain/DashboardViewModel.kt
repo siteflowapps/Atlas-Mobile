@@ -31,10 +31,6 @@ class DashboardViewModel(
     private val _state = MutableStateFlow(DashboardState())
     val state = _state.asStateFlow()
 
-    init {
-        load()
-    }
-
     fun onAction(action: DashboardAction) {
         when (action) {
             DashboardAction.Refresh -> load()

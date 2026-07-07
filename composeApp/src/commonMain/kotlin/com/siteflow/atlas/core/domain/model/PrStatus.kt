@@ -22,6 +22,7 @@ enum class PrStatus(val apiKey: String, val label: String, val tone: StatusTone)
     SHORT_CLOSED("SHORT_CLOSED", "Short closed", StatusTone.Neutral),
     CLOSED("CLOSED", "Closed", StatusTone.Neutral),
     REJECTED("REJECTED", "Rejected", StatusTone.Danger),
+    SLA_BREACHED("SLA_BREACHED", "SLA breached", StatusTone.Danger),
     UNKNOWN("", "Unknown", StatusTone.Neutral);
 
     /** Terminal statuses don't count toward "open" work. */
@@ -34,5 +35,24 @@ enum class PrStatus(val apiKey: String, val label: String, val tone: StatusTone)
 
     companion object {
         fun fromKey(key: String): PrStatus = entries.firstOrNull { it.apiKey == key } ?: UNKNOWN
+
+        /** Comma-separated `apiKey`s for a server-side `status=` filter. */
+        fun csv(statuses: List<PrStatus>): String = statuses.joinToString(",") { it.apiKey }
+
+        /** "My PRs" tab — active/open PRs the user is still working through. */
+        val MY_PRS_FILTER: String = csv(
+            listOf(
+                DRAFT, PENDING_L1, PENDING_L2, CLARIFICATION,
+                APPROVED, PO_PENDING, REJECTED, SLA_BREACHED,
+            )
+        )
+
+        /** "PO Tracker" tab — PRs that have reached the PO lifecycle through close-out. */
+        val PO_TRACKER_FILTER: String = csv(
+            listOf(
+                PO_ENTERED, L2_RELEASED, L4_RELEASED, INVOICING,
+                SHORT_CLOSE_PENDING, SHORT_CLOSED, CLOSED,
+            )
+        )
     }
 }

@@ -8,6 +8,7 @@ data class UserProfile(
     val role: String,
     val businessName: String,
     val businessCode: String,
+    val reportsToId: String?,
     val reportsToName: String?,
     val reportsToRole: String?,
 ) {

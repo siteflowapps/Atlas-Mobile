@@ -4,6 +4,7 @@ import com.siteflow.atlas.core.domain.model.PrStatus
 
 /** A purchase request row from `/prs`. */
 data class PrSummary(
+    val id: String,
     val ref: String,
     val status: PrStatus,
     val amount: Long,
