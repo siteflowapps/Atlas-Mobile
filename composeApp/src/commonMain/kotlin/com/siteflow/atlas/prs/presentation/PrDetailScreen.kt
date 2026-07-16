@@ -66,6 +66,8 @@ fun PrDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PrDetailViewModel = koinInject(),
+    /** When set (vendor portal), an "upload proof & invoice" CTA shows for action-needed PRs. */
+    onSubmitInvoice: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.appColors
     val state by viewModel.state.collectAsState()
@@ -83,7 +85,7 @@ fun PrDetailScreen(
             hasContent = state.detail != null,
             onRetry = viewModel::load,
         ) {
-            state.detail?.let { DetailContent(it) }
+            state.detail?.let { DetailContent(it, onSubmitInvoice) }
         }
     }
 }
@@ -114,7 +116,12 @@ private fun DetailTopBar(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun DetailContent(pr: PrDetail) {
+private fun DetailContent(pr: PrDetail, onSubmitInvoice: (() -> Unit)? = null) {
+    // Vendor action: a released PR with no invoice yet needs a proof/invoice submission.
+    val needsInvoice = onSubmitInvoice != null &&
+        pr.status == PrStatus.L4_RELEASED &&
+        pr.invoices.isEmpty()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -123,6 +130,14 @@ private fun DetailContent(pr: PrDetail) {
         verticalArrangement = Arrangement.spacedBy(AppDimens.spaceLg),
     ) {
         HeaderBlock(pr)
+
+        if (needsInvoice) {
+            AtlasButton(
+                text = AppStrings.INVOICE_PR_ACTION_CTA,
+                onClick = { onSubmitInvoice?.invoke() },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         if (pr.timeline.isNotEmpty()) ApprovalChainCard(pr.timeline)
 

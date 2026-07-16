@@ -41,6 +41,7 @@ import com.siteflow.atlas.core.presentation.design.appColors
 import com.siteflow.atlas.jobs.domain.JobDetailViewModel
 import com.siteflow.atlas.jobs.domain.model.JobDetail
 import com.siteflow.atlas.jobs.domain.model.JobFile
+import com.siteflow.atlas.jobs.domain.model.JobStatus
 import org.koin.compose.koinInject
 
 /**
@@ -53,6 +54,8 @@ fun JobDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: JobDetailViewModel = koinInject(),
+    /** When set (vendor portal), a "Submit quote" CTA shows for quotable jobs. */
+    onSubmitQuote: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.appColors
     val state by viewModel.state.collectAsState()
@@ -67,13 +70,18 @@ fun JobDetailScreen(
             hasContent = state.detail != null,
             onRetry = viewModel::load,
         ) {
-            state.detail?.let { Content(it) }
+            state.detail?.let { Content(it, onSubmitQuote) }
         }
     }
 }
 
 @Composable
-private fun Content(job: JobDetail) {
+private fun Content(job: JobDetail, onSubmitQuote: (() -> Unit)?) {
+    // A vendor can quote only while the job is awaiting their quote.
+    val canQuote = onSubmitQuote != null &&
+        job.status == JobStatus.SENT_TO_VENDOR &&
+        !job.hasVendorSubmission
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -83,6 +91,13 @@ private fun Content(job: JobDetail) {
     ) {
         HeaderCard(job)
         ConvertedBanner(job)
+        if (canQuote) {
+            AtlasButton(
+                text = AppStrings.QUOTE_CTA,
+                onClick = { onSubmitQuote?.invoke() },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         if (job.timeline.isNotEmpty()) TimelineCard(job)
         if (job.hasVendorSubmission) VendorSubmissionCard(job)
         Spacer(Modifier.height(AppDimens.spaceXl))

@@ -19,6 +19,8 @@ object AppConstants {
         const val AUTH_ME                = "/auth/me"
         const val BUDGET_WALLET          = "/budget/wallet"
         const val JOBS                   = "/jobs"
+        const val JOB_QUOTE_SUFFIX       = "/quote"       // "$JOBS/{ref}/quote" — vendor submits quote
+        const val FILES_UPLOAD           = "/files/upload" // multipart upload → { fileId }
         const val PRS                    = "/prs"
         // Reference / master data (Raise PR form)
         const val CATEGORIES             = "/categories"
