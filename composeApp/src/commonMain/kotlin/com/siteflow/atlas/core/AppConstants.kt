@@ -22,6 +22,7 @@ object AppConstants {
         const val JOB_QUOTE_SUFFIX       = "/quote"       // "$JOBS/{ref}/quote" — vendor submits quote
         const val FILES_UPLOAD           = "/files/upload" // multipart upload → { fileId }
         const val PRS                    = "/prs"
+        const val INVOICES               = "/invoices"
         // Reference / master data (Raise PR form)
         const val CATEGORIES             = "/categories"
         const val BRANDS                 = "/brands"
@@ -32,6 +33,10 @@ object AppConstants {
         // PR detail sub-resources — appended to "$PRS/{ref}".
         const val PR_INVOICES_SUFFIX     = "/invoices"
         const val PR_SHORT_CLOSE_SUFFIX  = "/short-close/summary"
+        // PR approval actions (Brand Manager L1) — appended to "$PRS/{ref}".
+        const val PR_APPROVE_SUFFIX      = "/approve"            // POST { comment }
+        const val PR_REJECT_SUFFIX       = "/reject"             // POST { reason }
+        const val PR_CLARIFY_SUFFIX      = "/ask-clarification"  // POST { message } — "send back"
         const val NOTIFICATIONS_IN_APP   = "/notifications/in-app"
         const val NOTIFICATIONS_UNREAD   = "/notifications/in-app/unread-count"
     }
@@ -45,6 +50,9 @@ object AppConstants {
 
         /** `/prs` queue scoped to the signed-in user's own PRs. */
         const val QUEUE_MINE = "mine"
+
+        /** `/prs` queue scoped to PRs awaiting the signed-in approver (Brand Manager L1). */
+        const val QUEUE_APPROVALS = "approvals"
     }
 
     object Headers {

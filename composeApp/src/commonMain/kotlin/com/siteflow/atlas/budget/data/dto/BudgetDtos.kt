@@ -1,5 +1,6 @@
 package com.siteflow.atlas.budget.data.dto
 
+import com.siteflow.atlas.budget.domain.model.BrandAllocation
 import com.siteflow.atlas.budget.domain.model.BudgetWallet
 import com.siteflow.atlas.budget.domain.model.MonthBudget
 import kotlinx.serialization.Serializable
@@ -20,6 +21,15 @@ data class BudgetWalletDto(
     val myBudget: BudgetBucketDto? = null,
     val monthlyBreakup: List<MonthBudgetDto> = emptyList(),
     val byActivity: Map<String, ActivityBudgetDto> = emptyMap(),
+    val subAllocations: List<SubAllocationDto> = emptyList(),
+)
+
+@Serializable
+data class SubAllocationDto(
+    val name: String = "",
+    val brandId: String? = null,
+    val categoryId: String? = null,
+    val myBudget: BudgetBucketDto? = null,
 )
 
 @Serializable
@@ -63,5 +73,16 @@ fun BudgetWalletDto.toDomain(): BudgetWallet {
             )
         },
         availableByBudgetType = byActivity.mapValues { (_, v) -> (v.myBudget?.available ?: 0.0).roundToLong() },
+        brands = subAllocations.map { sa ->
+            val bb = sa.myBudget ?: BudgetBucketDto()
+            BrandAllocation(
+                name = sa.name,
+                brandId = sa.brandId,
+                sanctioned = bb.sanctioned.roundToLong(),
+                committed = bb.committed.roundToLong(),
+                actuals = bb.actuals.roundToLong(),
+                available = bb.available.roundToLong(),
+            )
+        },
     )
 }

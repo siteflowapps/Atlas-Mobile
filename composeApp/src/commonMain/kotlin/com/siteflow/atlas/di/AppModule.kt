@@ -2,9 +2,11 @@ package com.siteflow.atlas.di
 
 // import com.siteflow.atlas.di.campaignModule
 // import com.siteflow.atlas.di.installationModule
+import com.siteflow.atlas.brandmanager.di.brandManagerModule
 import com.siteflow.atlas.budget.di.budgetModule
 import com.siteflow.atlas.dashboard.di.dashboardModule
 import com.siteflow.atlas.files.di.filesModule
+import com.siteflow.atlas.invoices.di.invoiceModule
 import com.siteflow.atlas.jobs.di.jobsModule
 import com.siteflow.atlas.login.di.loginModule
 import com.siteflow.atlas.notifications.di.notificationModule
@@ -29,6 +31,8 @@ val appModules = listOf(
     raisePrModule,
     filesModule,
     vendorModule,
+    invoiceModule,
+    brandManagerModule,
 //    campaignModule,
 //    recceModule,
 //    installationModule,

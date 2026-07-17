@@ -36,6 +36,10 @@ object AppStrings {
     const val NAV_BUDGET       = "Budget"
     const val NAV_INBOX        = "Inbox"
     const val NAV_VENDOR_PRS   = "PRs"
+    const val NAV_APPROVALS    = "Approvals"
+    const val NAV_BRAND_PRS    = "PRs"
+    const val NAV_DASHBOARD    = "Dashboard"
+    const val NAV_INVOICES     = "Invoices"
 
     // ── Raise PR (create job) ─────────────────────────────
     const val RAISE_PR_TITLE        = "Raise PR"
@@ -223,6 +227,75 @@ object AppStrings {
     const val PRS_EMPTY        = "No purchase requests yet"
     const val PO_TRACKER_TITLE = "PO Tracker"
     const val PO_TRACKER_EMPTY = "No POs in progress"
+    const val PO_TRACKER_EMPTY_SUB = "POs appear here once approved PRs are released."
+
+    // ── Brand Manager ─────────────────────────────────────
+    const val BM_APPROVALS_TITLE     = "Approval queue"
+    const val BM_APPROVALS_EMPTY     = "Nothing to review right now"
+    const val BM_APPROVALS_EMPTY_SUB = "New PRs raised by your team will appear here."
+    const val BM_MY_PRS_TITLE        = "Brand PRs"
+    const val BM_MY_PRS_EMPTY        = "No PRs in your portfolio yet"
+    const val BM_MY_PRS_EMPTY_SUB    = "PRs raised by your MEs will appear here."
+
+    // Brand Manager dashboard
+    const val BM_DASH_TITLE      = "Brand dashboard"
+    const val BM_DASH_SANCTIONED = "Sanctioned"
+    const val BM_DASH_COMMITTED  = "Committed"
+    const val BM_DASH_ACTUALS    = "Actuals"
+    const val BM_DASH_AVAILABLE  = "Available"
+    const val BM_DASH_BRANDS     = "By brand"
+    const val BM_DASH_NO_BRANDS  = "No brand allocations"
+    const val BM_RAG_ON_TRACK    = "On track"
+    const val BM_RAG_WATCH       = "Watch"
+    const val BM_RAG_AT_RISK     = "At risk"
+    // Dashboard quick-nav cards
+    const val BM_DASH_APPROVAL_PENDING  = "Approval pending"
+    const val BM_DASH_CLARIFICATION     = "Clarifications"
+    const val BM_DASH_PURCHASE_REQUESTS = "Purchase requests"
+    const val BM_DASH_PURCHASE_ORDERS   = "Purchase orders"
+    const val BM_DASH_BUDGET_WALLET     = "Budget wallet"
+    const val BM_DASH_INVOICES          = "Invoices"
+    const val BM_DASH_BUDGET            = "Budget (FY)"
+    const val BM_DASH_VIEW              = "View"
+
+    // Notifications
+    const val NOTIFICATIONS_TITLE     = "Notifications"
+    const val NOTIFICATIONS_EMPTY     = "You're all caught up"
+    const val NOTIFICATIONS_EMPTY_SUB = "New alerts will show up here."
+
+    // Invoices (Brand Manager tracking)
+    const val INVOICES_TITLE       = "Invoices"
+    const val INVOICES_EMPTY       = "No invoices raised yet in your portfolio"
+    const val INVOICES_EMPTY_SUB   = "Invoices appear once the ME submits work proof to Finance."
+    const val INVOICE_DETAIL_TITLE = "Invoice"
+    const val INVOICE_PR           = "Purchase request"
+    const val INVOICE_PO           = "PO number"
+    const val INVOICE_SUBMITTED_BY = "Submitted by"
+    const val INVOICE_WORK         = "Work"
+    const val INVOICE_ME_REVIEW    = "ME review"
+    const val INVOICE_FINANCE      = "Finance"
+    const val INVOICE_ATTACHMENTS  = "Attachments"
+    const val INVOICE_NONE         = "—"
+    // Invoice status labels
+    const val INV_ST_PENDING_ME     = "Pending ME review"
+    const val INV_ST_ME_CLARIFY     = "ME clarification"
+    const val INV_ST_REJECTED_ME    = "Rejected by ME"
+    const val INV_ST_PENDING_FIN    = "Pending finance"
+    const val INV_ST_FIN_CLARIFY    = "Finance clarification"
+    const val INV_ST_REJECTED_FIN   = "Rejected by finance"
+    const val INV_ST_APPROVED       = "Approved"
+
+    // Brand Manager L1 approval actions (PR detail)
+    const val BM_ACTION_PANEL_TITLE     = "Your decision"
+    const val BM_ACTION_APPROVE         = "Approve"
+    const val BM_ACTION_SEND_BACK       = "Send back"
+    const val BM_ACTION_REJECT          = "Reject"
+    const val BM_ACTION_APPROVE_TITLE   = "Approve PR"
+    const val BM_ACTION_APPROVE_HINT    = "Add an optional comment"
+    const val BM_ACTION_SEND_BACK_TITLE = "Send back to raiser"
+    const val BM_ACTION_SEND_BACK_HINT  = "Reason for sending back"
+    const val BM_ACTION_REJECT_TITLE    = "Reject PR"
+    const val BM_ACTION_REJECT_HINT     = "Reason for rejection"
 
     // ── List pagination ───────────────────────────────────
     const val LIST_END_PREFIX  = "All "

@@ -7,6 +7,7 @@ sealed class AppDestination(val route: String) {
     object Recce : AppDestination("recce")
     object Installation : AppDestination("installation")
     object Profile : AppDestination("profile")
+    object Notifications : AppDestination("notifications")
 
     // ── Home (ME) bottom-nav destinations ─────────────────
     object Home : AppDestination("home")
@@ -19,6 +20,19 @@ sealed class AppDestination(val route: String) {
     // ── Vendor portal destinations ────────────────────────
     object VendorInbox : AppDestination("vendor-inbox")
     object VendorPrs : AppDestination("vendor-prs")
+
+    // ── Brand Manager portal destinations ─────────────────
+    object BrandApprovals : AppDestination("brand-approvals")
+    object BrandPrs : AppDestination("brand-prs")
+    object BrandDashboard : AppDestination("brand-dashboard")
+    object BrandInvoices : AppDestination("brand-invoices")
+
+    /** Invoice tracking detail — `invoiceId` passed on tap. */
+    object InvoiceDetail : AppDestination("invoice-detail/{invoiceId}") {
+        const val ARG = "invoiceId"
+        const val PREFIX = "invoice-detail/"
+        fun route(id: String) = "$PREFIX$id"
+    }
 
     /** Vendor quote submission for a job — `jobRef` passed on tap. */
     object SubmitQuote : AppDestination("submit-quote/{jobRef}") {

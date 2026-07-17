@@ -21,10 +21,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -43,6 +45,7 @@ import com.siteflow.atlas.core.presentation.AppStrings
 import com.siteflow.atlas.core.presentation.components.button.AtlasButton
 import com.siteflow.atlas.core.presentation.components.button.AtlasButtonVariant
 import com.siteflow.atlas.core.presentation.components.card.AtlasCard
+import com.siteflow.atlas.core.presentation.components.textfield.AtlasTextField
 import com.siteflow.atlas.core.presentation.components.pill.StatusPill
 import com.siteflow.atlas.core.presentation.components.state.LoadableBox
 import com.siteflow.atlas.core.presentation.design.AppDimens
@@ -68,11 +71,31 @@ fun PrDetailScreen(
     viewModel: PrDetailViewModel = koinInject(),
     /** When set (vendor portal), an "upload proof & invoice" CTA shows for action-needed PRs. */
     onSubmitInvoice: (() -> Unit)? = null,
+    /** When true (Brand Manager portal), an approve / send-back / reject panel shows for `PENDING_L1` PRs. */
+    showApproverActions: Boolean = false,
+    /** Called after a successful approve / send-back / reject — used to pop back to the queue. */
+    onActionComplete: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.appColors
     val state by viewModel.state.collectAsState()
 
     LaunchedEffect(prRef) { viewModel.start(prRef) }
+
+    // Pop back to the queue once an approval action succeeds.
+    LaunchedEffect(state.actionCompleted) {
+        if (state.actionCompleted) onActionComplete?.invoke()
+    }
+
+    val approverActions = if (showApproverActions) {
+        ApproverActionState(
+            isActing = state.isActing,
+            actionError = state.actionError,
+            onApprove = viewModel::approve,
+            onSendBack = viewModel::sendBack,
+            onReject = viewModel::reject,
+            onDismissError = viewModel::dismissActionError,
+        )
+    } else null
 
     Column(
         modifier = modifier.fillMaxSize().background(colors.screenBackground),
@@ -85,7 +108,7 @@ fun PrDetailScreen(
             hasContent = state.detail != null,
             onRetry = viewModel::load,
         ) {
-            state.detail?.let { DetailContent(it, onSubmitInvoice) }
+            state.detail?.let { DetailContent(it, onSubmitInvoice, approverActions) }
         }
     }
 }
@@ -115,12 +138,32 @@ private fun DetailTopBar(title: String, onBack: () -> Unit) {
     }
 }
 
+/**
+ * Brand Manager L1 approval action wiring, passed into [DetailContent] when the
+ * PR detail is opened from the approval queue.
+ */
+private class ApproverActionState(
+    val isActing: Boolean,
+    val actionError: String?,
+    val onApprove: (String?) -> Unit,
+    val onSendBack: (String) -> Unit,
+    val onReject: (String) -> Unit,
+    val onDismissError: () -> Unit,
+)
+
 @Composable
-private fun DetailContent(pr: PrDetail, onSubmitInvoice: (() -> Unit)? = null) {
+private fun DetailContent(
+    pr: PrDetail,
+    onSubmitInvoice: (() -> Unit)? = null,
+    approverActions: ApproverActionState? = null,
+) {
     // Vendor action: a released PR with no invoice yet needs a proof/invoice submission.
     val needsInvoice = onSubmitInvoice != null &&
         pr.status == PrStatus.L4_RELEASED &&
         pr.invoices.isEmpty()
+
+    // Brand Manager L1: the approve / send-back / reject panel is only live at PENDING_L1.
+    val canApprove = approverActions != null && pr.status == PrStatus.PENDING_L1
 
     Column(
         modifier = Modifier
@@ -138,6 +181,8 @@ private fun DetailContent(pr: PrDetail, onSubmitInvoice: (() -> Unit)? = null) {
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+
+        if (canApprove) ApproverActionPanel(approverActions)
 
         if (pr.timeline.isNotEmpty()) ApprovalChainCard(pr.timeline)
 
@@ -165,6 +210,115 @@ private fun DetailContent(pr: PrDetail, onSubmitInvoice: (() -> Unit)? = null) {
         }
         Spacer(Modifier.height(AppDimens.spaceXl))
     }
+}
+
+private enum class BmAction { Approve, SendBack, Reject }
+
+/** Brand Manager L1 decision panel — Approve / Send back / Reject, each behind a reason dialog. */
+@Composable
+private fun ApproverActionPanel(actions: ApproverActionState) {
+    val colors = MaterialTheme.appColors
+    var open by remember { mutableStateOf<BmAction?>(null) }
+
+    AtlasCard(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = AppStrings.BM_ACTION_PANEL_TITLE,
+            color = colors.secondaryText,
+            fontSize = AppDimens.fontSm,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(Modifier.height(AppDimens.spaceMd))
+        AtlasButton(
+            text = AppStrings.BM_ACTION_APPROVE,
+            onClick = { open = BmAction.Approve },
+            enabled = !actions.isActing,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(AppDimens.spaceSm))
+        AtlasButton(
+            text = AppStrings.BM_ACTION_SEND_BACK,
+            onClick = { open = BmAction.SendBack },
+            variant = AtlasButtonVariant.Secondary,
+            enabled = !actions.isActing,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(AppDimens.spaceSm))
+        AtlasButton(
+            text = AppStrings.BM_ACTION_REJECT,
+            onClick = { open = BmAction.Reject },
+            variant = AtlasButtonVariant.Destructive,
+            enabled = !actions.isActing,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        actions.actionError?.let {
+            Spacer(Modifier.height(AppDimens.spaceSm))
+            Text(text = it, color = colors.error, fontSize = AppDimens.fontSm)
+        }
+    }
+
+    open?.let { action ->
+        ActionReasonDialog(
+            action = action,
+            isActing = actions.isActing,
+            onDismiss = {
+                open = null
+                actions.onDismissError()
+            },
+            onConfirm = { text ->
+                when (action) {
+                    BmAction.Approve -> actions.onApprove(text)
+                    BmAction.SendBack -> actions.onSendBack(text)
+                    BmAction.Reject -> actions.onReject(text)
+                }
+                open = null
+            },
+        )
+    }
+}
+
+@Composable
+private fun ActionReasonDialog(
+    action: BmAction,
+    isActing: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
+    val colors = MaterialTheme.appColors
+    val title: String
+    val hint: String
+    val reasonRequired: Boolean
+    when (action) {
+        BmAction.Approve -> { title = AppStrings.BM_ACTION_APPROVE_TITLE; hint = AppStrings.BM_ACTION_APPROVE_HINT; reasonRequired = false }
+        BmAction.SendBack -> { title = AppStrings.BM_ACTION_SEND_BACK_TITLE; hint = AppStrings.BM_ACTION_SEND_BACK_HINT; reasonRequired = true }
+        BmAction.Reject -> { title = AppStrings.BM_ACTION_REJECT_TITLE; hint = AppStrings.BM_ACTION_REJECT_HINT; reasonRequired = true }
+    }
+    var text by remember { mutableStateOf("") }
+    val canConfirm = !isActing && (!reasonRequired || text.isNotBlank())
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = colors.cardBackground,
+        title = { Text(text = title, color = colors.primaryText) },
+        text = {
+            AtlasTextField(
+                value = text,
+                onValueChange = { text = it },
+                placeholder = hint,
+                singleLine = false,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(text) }, enabled = canConfirm) {
+                Text(text = AppStrings.BTN_CONFIRM, color = if (canConfirm) colors.brandPrimary else colors.secondaryText)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = AppStrings.BTN_CANCEL, color = colors.secondaryText)
+            }
+        },
+    )
 }
 
 @Composable

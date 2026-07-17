@@ -10,6 +10,7 @@ import com.siteflow.atlas.core.data.auth.TokenStorage
 import com.siteflow.atlas.core.data.networking.util.JwtUtils
 import com.siteflow.atlas.core.presentation.design.AppTheme
 import com.siteflow.atlas.core.presentation.design.appColors
+import com.siteflow.atlas.brandmanager.presentation.BrandManagerShell
 import com.siteflow.atlas.dashboard.presentation.HomeShell
 import com.siteflow.atlas.login.data.dto.UserRole
 import com.siteflow.atlas.login.presentation.LoginScreen
@@ -53,6 +54,7 @@ private fun RoleGate(
     when (role) {
         null -> Box(Modifier.fillMaxSize().background(MaterialTheme.appColors.screenBackground))
         UserRole.VENDOR -> VendorShell(onLogout = onLogout)
+        UserRole.BRAND_MANAGER -> BrandManagerShell(onLogout = onLogout)
         else -> HomeShell(onLogout = onLogout)
     }
 }

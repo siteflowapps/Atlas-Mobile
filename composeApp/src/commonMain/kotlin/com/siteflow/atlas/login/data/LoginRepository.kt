@@ -18,7 +18,10 @@ class LoginRepository(
 ) {
 
     suspend fun login(email: String, password: String): NetworkResult<LoginResult, ApiError> {
-        return when (val result = api.login(LoginRequestDto(email = email, password = password))) {
+        // Trim at the boundary so the real API never receives whitespace the
+        // soft keyboard may have appended (the backend 401s on a stray space).
+        val request = LoginRequestDto(email = email.trim(), password = password.trim())
+        return when (val result = api.login(request)) {
             is NetworkResult.Error -> result
 
             is NetworkResult.Success -> {

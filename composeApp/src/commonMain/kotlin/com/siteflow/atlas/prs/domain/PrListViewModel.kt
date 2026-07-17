@@ -1,5 +1,6 @@
 package com.siteflow.atlas.prs.domain
 
+import com.siteflow.atlas.core.AppConstants
 import com.siteflow.atlas.core.data.networking.result.onError
 import com.siteflow.atlas.core.data.networking.result.onSuccess
 import com.siteflow.atlas.prs.data.PrRepository
@@ -44,20 +45,25 @@ class PrListViewModel(
     val state = _state.asStateFlow()
 
     private var statusFilter: String? = null
+    private var queue: String = AppConstants.QueryParam.QUEUE_MINE
     private var started = false
 
-    /** Called once on screen entry to set the tab's status filter and load page 0. */
-    fun start(status: String?) {
+    /**
+     * Called once on screen entry to set the tab's [status] filter and [queue]
+     * (defaults to the signed-in user's own PRs) and load page 0.
+     */
+    fun start(status: String?, queue: String = AppConstants.QueryParam.QUEUE_MINE) {
         if (started) return
         started = true
         statusFilter = status
+        this.queue = queue
         load()
     }
 
     fun load() {
         scope.launch {
             _state.update { it.copy(isLoading = true, error = null) }
-            repository.getPrs(status = statusFilter, page = 0, limit = PAGE_SIZE)
+            repository.getPrs(queue = queue, status = statusFilter, page = 0, limit = PAGE_SIZE)
                 .onSuccess { page ->
                     _state.update {
                         it.copy(
@@ -86,7 +92,7 @@ class PrListViewModel(
 
         scope.launch {
             _state.update { it.copy(isLoadingMore = true) }
-            repository.getPrs(status = statusFilter, page = current.currentPage + 1, limit = PAGE_SIZE)
+            repository.getPrs(queue = queue, status = statusFilter, page = current.currentPage + 1, limit = PAGE_SIZE)
                 .onSuccess { page ->
                     delay(LOAD_MORE_MIN_VISIBLE_MS)
                     _state.update {

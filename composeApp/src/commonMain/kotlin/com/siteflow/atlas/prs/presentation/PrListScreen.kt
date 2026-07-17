@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import com.siteflow.atlas.core.AppConstants
 import com.siteflow.atlas.core.domain.model.PrStatus
 import com.siteflow.atlas.core.presentation.AppStrings
 import com.siteflow.atlas.core.presentation.components.state.EmptyState
@@ -38,24 +39,33 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import org.koin.compose.koinInject
 
 /**
- * Paginated, pull-to-refresh PR list. [poOnly] picks the server-side status
- * filter (PO-lifecycle vs the user's open PRs) and the title/empty copy, so the
- * same screen serves both the "My PRs" and "PO Tracker" tabs.
+ * Paginated, pull-to-refresh PR list. By default [poOnly] picks the server-side
+ * status filter (PO-lifecycle vs the user's open PRs) and the title/empty copy,
+ * so the same screen serves both the "My PRs" and "PO Tracker" tabs.
+ *
+ * Callers that need a different feed (e.g. the Brand Manager approval queue) can
+ * override [queue], [statusFilter], [title] and [emptyMessage] directly; any
+ * override that is left null falls back to the [poOnly]-derived default.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PrListScreen(
     modifier: Modifier = Modifier,
     poOnly: Boolean = false,
+    queue: String = AppConstants.QueryParam.QUEUE_MINE,
+    statusFilter: String? = null,
+    title: String? = null,
+    emptyMessage: String? = null,
+    emptyDescription: String = "",
     onOpenPr: (String) -> Unit = {},
     viewModel: PrListViewModel = koinInject(),
 ) {
     val state by viewModel.state.collectAsState()
-    val title = if (poOnly) AppStrings.PO_TRACKER_TITLE else AppStrings.PRS_TITLE
-    val emptyMsg = if (poOnly) AppStrings.PO_TRACKER_EMPTY else AppStrings.PRS_EMPTY
-    val statusFilter = if (poOnly) PrStatus.PO_TRACKER_FILTER else PrStatus.MY_PRS_FILTER
+    val resolvedTitle = title ?: if (poOnly) AppStrings.PO_TRACKER_TITLE else AppStrings.PRS_TITLE
+    val emptyMsg = emptyMessage ?: if (poOnly) AppStrings.PO_TRACKER_EMPTY else AppStrings.PRS_EMPTY
+    val resolvedStatus = statusFilter ?: if (poOnly) PrStatus.PO_TRACKER_FILTER else PrStatus.MY_PRS_FILTER
 
-    LaunchedEffect(Unit) { viewModel.start(statusFilter) }
+    LaunchedEffect(Unit) { viewModel.start(status = resolvedStatus, queue = queue) }
 
     LoadableBox(
         isLoading = state.isLoading,
@@ -81,7 +91,7 @@ fun PrListScreen(
 
         Column(modifier = Modifier.fillMaxSize().background(colors.screenBackground)) {
             Text(
-                text = title,
+                text = resolvedTitle,
                 color = colors.primaryText,
                 fontSize = AppDimens.fontH1,
                 fontWeight = FontWeight.SemiBold,
@@ -94,7 +104,7 @@ fun PrListScreen(
             )
 
             if (state.prs.isEmpty()) {
-                EmptyState(title = emptyMsg, description = "")
+                EmptyState(title = emptyMsg, description = emptyDescription)
             } else {
                 Box(
                     modifier = Modifier

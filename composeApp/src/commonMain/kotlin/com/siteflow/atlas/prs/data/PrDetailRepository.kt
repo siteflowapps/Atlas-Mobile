@@ -3,6 +3,7 @@ package com.siteflow.atlas.prs.data
 import com.siteflow.atlas.core.data.networking.error.ApiError
 import com.siteflow.atlas.core.data.networking.result.NetworkResult
 import com.siteflow.atlas.core.presentation.AppStrings
+import com.siteflow.atlas.prs.data.dto.ApprovalActionResponseDto
 import com.siteflow.atlas.prs.data.dto.toDomain
 import com.siteflow.atlas.prs.domain.model.PrDetail
 import kotlinx.coroutines.async
@@ -39,4 +40,26 @@ class PrDetailRepository(private val api: PrDetailApi) {
             }
         }
     }
+
+    /** Brand Manager L1 approve — routes the PR to L2. */
+    suspend fun approve(ref: String, comment: String?): NetworkResult<Unit, ApiError> =
+        api.approve(ref, comment).unwrap()
+
+    /** Brand Manager L1 reject — kills the PR. */
+    suspend fun reject(ref: String, reason: String): NetworkResult<Unit, ApiError> =
+        api.reject(ref, reason).unwrap()
+
+    /** Brand Manager L1 send-back — returns the PR to the raiser for clarification. */
+    suspend fun askClarification(ref: String, message: String): NetworkResult<Unit, ApiError> =
+        api.askClarification(ref, message).unwrap()
+
+    private fun NetworkResult<ApprovalActionResponseDto, ApiError>.unwrap(): NetworkResult<Unit, ApiError> =
+        when (this) {
+            is NetworkResult.Error -> this
+            is NetworkResult.Success ->
+                if (data.success) NetworkResult.Success(Unit)
+                else NetworkResult.Error(
+                    ApiError(-1, data.error ?: data.errorCode ?: AppStrings.ERROR_GENERIC)
+                )
+        }
 }

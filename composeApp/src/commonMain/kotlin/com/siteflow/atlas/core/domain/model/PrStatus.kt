@@ -54,5 +54,8 @@ enum class PrStatus(val apiKey: String, val label: String, val tone: StatusTone)
                 SHORT_CLOSE_PENDING, SHORT_CLOSED, CLOSED,
             )
         )
+
+        /** Brand Manager approval queue — PRs awaiting the L1 approve/send-back/reject decision. */
+        val APPROVALS_FILTER: String = csv(listOf(PENDING_L1))
     }
 }
