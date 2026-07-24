@@ -23,7 +23,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.savedstate.read
+import com.siteflow.atlas.approver.presentation.ApproverDashboardScreen
 import com.siteflow.atlas.core.data.auth.TokenStorage
+import com.siteflow.atlas.core.domain.model.PrStatus
 import com.siteflow.atlas.core.data.networking.util.JwtUtils
 import com.siteflow.atlas.core.navigation.AppDestination
 import com.siteflow.atlas.core.presentation.AppStrings
@@ -134,7 +136,8 @@ fun BrandManagerShell(
                 startDestination = AppDestination.BrandDashboard.route,
             ) {
                 composable(AppDestination.BrandDashboard.route) {
-                    BrandDashboardScreen(
+                    ApproverDashboardScreen(
+                        title = AppStrings.BM_DASH_TITLE,
                         modifier = Modifier.fillMaxSize(),
                         onOpenApprovals = { switchTab(AppDestination.BrandApprovals.route) },
                         onOpenPurchaseRequests = { switchTab(AppDestination.BrandPrs.route) },
@@ -188,8 +191,8 @@ fun BrandManagerShell(
                     PrDetailScreen(
                         prRef = ref,
                         onBack = { navController.popBackStack() },
-                        // BM is the L1 approver: enable the decision panel (screen gates it to PENDING_L1).
-                        showApproverActions = true,
+                        // BM is the L1 approver: the decision panel shows at PENDING_L1.
+                        approvableStatus = PrStatus.PENDING_L1,
                         onActionComplete = { navController.popBackStack() },
                     )
                 }

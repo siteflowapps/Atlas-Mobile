@@ -57,5 +57,8 @@ enum class PrStatus(val apiKey: String, val label: String, val tone: StatusTone)
 
         /** Brand Manager approval queue — PRs awaiting the L1 approve/send-back/reject decision. */
         val APPROVALS_FILTER: String = csv(listOf(PENDING_L1))
+
+        /** Category Lead approval queue — PRs awaiting the L2 approve/send-back/reject decision. */
+        val L2_APPROVALS_FILTER: String = csv(listOf(PENDING_L2))
     }
 }

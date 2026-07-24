@@ -1,4 +1,4 @@
-package com.siteflow.atlas.brandmanager.presentation
+package com.siteflow.atlas.approver.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,8 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
-import com.siteflow.atlas.brandmanager.domain.BrandDashboardViewModel
-import com.siteflow.atlas.brandmanager.domain.model.BrandDashboard
+import com.siteflow.atlas.approver.domain.ApproverDashboardViewModel
+import com.siteflow.atlas.approver.domain.model.ApproverDashboard
 import com.siteflow.atlas.budget.domain.model.BrandAllocation
 import com.siteflow.atlas.budget.domain.model.BudgetRag
 import com.siteflow.atlas.core.domain.CurrencyUtils
@@ -43,19 +43,20 @@ import com.siteflow.atlas.core.presentation.design.appColors
 import org.koin.compose.koinInject
 
 /**
- * Brand Manager dashboard (landing surface). Sourced from `/dashboard` (BM shape):
- * an L1 approval backlog card plus quick-nav to Purchase Requests / Purchase
- * Orders, the FY budget totals, and a per-brand RAG breakdown. Mirrors the web
- * `/dashboard/brand` page.
+ * Shared dashboard for the L1/L2 approver roles (Brand Manager, Category Lead),
+ * sourced from the role-aware `/dashboard`: an approval-backlog KPI, the FY
+ * budget totals, a per-brand RAG breakdown, and quick-nav "View" cards. Mirrors
+ * the web `/dashboard/brand` & `/category-dashboard` pages; [title] differentiates.
  */
 @Composable
-fun BrandDashboardScreen(
+fun ApproverDashboardScreen(
+    title: String,
     modifier: Modifier = Modifier,
     onOpenApprovals: () -> Unit = {},
     onOpenPurchaseRequests: () -> Unit = {},
     onOpenPurchaseOrders: () -> Unit = {},
     onOpenBudget: () -> Unit = {},
-    viewModel: BrandDashboardViewModel = koinInject(),
+    viewModel: ApproverDashboardViewModel = koinInject(),
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -67,20 +68,15 @@ fun BrandDashboardScreen(
         modifier = modifier,
     ) {
         state.dashboard?.let {
-            DashboardContent(
-                dash = it,
-                onOpenApprovals = onOpenApprovals,
-                onOpenPurchaseRequests = onOpenPurchaseRequests,
-                onOpenPurchaseOrders = onOpenPurchaseOrders,
-                onOpenBudget = onOpenBudget,
-            )
+            DashboardContent(title, it, onOpenApprovals, onOpenPurchaseRequests, onOpenPurchaseOrders, onOpenBudget)
         }
     }
 }
 
 @Composable
 private fun DashboardContent(
-    dash: BrandDashboard,
+    title: String,
+    dash: ApproverDashboard,
     onOpenApprovals: () -> Unit,
     onOpenPurchaseRequests: () -> Unit,
     onOpenPurchaseOrders: () -> Unit,
@@ -96,22 +92,15 @@ private fun DashboardContent(
             .padding(AppDimens.spaceXl),
         verticalArrangement = Arrangement.spacedBy(AppDimens.spaceXl),
     ) {
-        Text(
-            text = AppStrings.BM_DASH_TITLE,
-            color = colors.primaryText,
-            fontSize = AppDimens.fontH1,
-            fontWeight = FontWeight.SemiBold,
-        )
+        Text(text = title, color = colors.primaryText, fontSize = AppDimens.fontH1, fontWeight = FontWeight.SemiBold)
 
-        // ── Approval backlog KPI ───────────────────────────
         NavCard(
             label = AppStrings.BM_DASH_APPROVAL_PENDING,
-            valueText = dash.pendingL1.toString(),
-            highlight = dash.pendingL1 > 0,
+            valueText = dash.pendingApprovals.toString(),
+            highlight = dash.pendingApprovals > 0,
             onClick = onOpenApprovals,
         )
 
-        // ── FY budget totals ───────────────────────────────
         SectionHeader(title = AppStrings.BM_DASH_BUDGET)
         Row(horizontalArrangement = Arrangement.spacedBy(AppDimens.spaceLg), modifier = Modifier.fillMaxWidth()) {
             StatCard(AppStrings.BM_DASH_SANCTIONED, dash.sanctioned, Modifier.weight(1f))
@@ -122,7 +111,6 @@ private fun DashboardContent(
             StatCard(AppStrings.BM_DASH_AVAILABLE, dash.available, Modifier.weight(1f))
         }
 
-        // ── Per-brand RAG ──────────────────────────────────
         SectionHeader(title = AppStrings.BM_DASH_BRANDS)
         if (dash.brands.isEmpty()) {
             Text(text = AppStrings.BM_DASH_NO_BRANDS, color = colors.secondaryText, fontSize = AppDimens.fontMd)
@@ -132,7 +120,6 @@ private fun DashboardContent(
             }
         }
 
-        // ── "View" group (mirrors the web BM sidebar "View" section) ──
         SectionHeader(title = AppStrings.BM_DASH_VIEW)
         Column(verticalArrangement = Arrangement.spacedBy(AppDimens.spaceLg)) {
             NavCard(label = AppStrings.BM_DASH_PURCHASE_REQUESTS, valueText = AppStrings.BM_DASH_VIEW, onClick = onOpenPurchaseRequests)
@@ -148,27 +135,12 @@ private fun NavCard(label: String, valueText: String, onClick: () -> Unit, highl
     AtlasCard(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (highlight) {
-                Box(
-                    modifier = Modifier
-                        .size(AppDimens.spaceMd)
-                        .clip(CircleShape)
-                        .background(colors.warning),
-                )
+                Box(modifier = Modifier.size(AppDimens.spaceMd).clip(CircleShape).background(colors.warning))
                 Spacer(Modifier.size(AppDimens.spaceMd))
             }
             Text(text = label, color = colors.primaryText, fontSize = AppDimens.fontLg, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-            Text(
-                text = valueText,
-                color = if (highlight) colors.warning else colors.secondaryText,
-                fontSize = AppDimens.fontLg,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = colors.secondaryText,
-                modifier = Modifier.size(AppDimens.iconMd),
-            )
+            Text(text = valueText, color = if (highlight) colors.warning else colors.secondaryText, fontSize = AppDimens.fontLg, fontWeight = FontWeight.SemiBold)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(AppDimens.iconMd))
         }
     }
 }

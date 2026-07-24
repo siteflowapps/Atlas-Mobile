@@ -237,6 +237,15 @@ object AppStrings {
     const val BM_MY_PRS_EMPTY        = "No PRs in your portfolio yet"
     const val BM_MY_PRS_EMPTY_SUB    = "PRs raised by your MEs will appear here."
 
+    // ── Category Lead (L2 approver) ───────────────────────
+    const val CL_DASH_TITLE          = "Category dashboard"
+    const val CL_APPROVALS_TITLE     = "Approval queue"
+    const val CL_APPROVALS_EMPTY     = "Nothing to review right now"
+    const val CL_APPROVALS_EMPTY_SUB = "PRs approved at L1 will arrive here for your review."
+    const val CL_MY_PRS_TITLE        = "Category PRs"
+    const val CL_MY_PRS_EMPTY        = "No PRs in your portfolio yet"
+    const val CL_MY_PRS_EMPTY_SUB    = "PRs across your category will appear here."
+
     // Brand Manager dashboard
     const val BM_DASH_TITLE      = "Brand dashboard"
     const val BM_DASH_SANCTIONED = "Sanctioned"

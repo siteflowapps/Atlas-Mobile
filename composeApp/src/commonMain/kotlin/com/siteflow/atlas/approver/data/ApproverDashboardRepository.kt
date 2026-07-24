@@ -1,14 +1,14 @@
-package com.siteflow.atlas.brandmanager.data
+package com.siteflow.atlas.approver.data
 
+import com.siteflow.atlas.approver.data.dto.toDomain
+import com.siteflow.atlas.approver.domain.model.ApproverDashboard
 import com.siteflow.atlas.core.data.networking.error.ApiError
 import com.siteflow.atlas.core.data.networking.result.NetworkResult
 import com.siteflow.atlas.core.presentation.AppStrings
-import com.siteflow.atlas.brandmanager.data.dto.toDomain
-import com.siteflow.atlas.brandmanager.domain.model.BrandDashboard
 
-class BrandDashboardRepository(private val api: BrandDashboardApi) {
+class ApproverDashboardRepository(private val api: ApproverDashboardApi) {
 
-    suspend fun getDashboard(): NetworkResult<BrandDashboard, ApiError> =
+    suspend fun getDashboard(): NetworkResult<ApproverDashboard, ApiError> =
         when (val result = api.getDashboard()) {
             is NetworkResult.Error -> result
             is NetworkResult.Success -> {

@@ -27,6 +27,11 @@ sealed class AppDestination(val route: String) {
     object BrandDashboard : AppDestination("brand-dashboard")
     object BrandInvoices : AppDestination("brand-invoices")
 
+    // ── Category Lead portal destinations ─────────────────
+    object CatApprovals : AppDestination("cat-approvals")
+    object CatPrs : AppDestination("cat-prs")
+    object CatDashboard : AppDestination("cat-dashboard")
+
     /** Invoice tracking detail — `invoiceId` passed on tap. */
     object InvoiceDetail : AppDestination("invoice-detail/{invoiceId}") {
         const val ARG = "invoiceId"

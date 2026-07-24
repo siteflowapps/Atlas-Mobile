@@ -71,8 +71,12 @@ fun PrDetailScreen(
     viewModel: PrDetailViewModel = koinInject(),
     /** When set (vendor portal), an "upload proof & invoice" CTA shows for action-needed PRs. */
     onSubmitInvoice: (() -> Unit)? = null,
-    /** When true (Brand Manager portal), an approve / send-back / reject panel shows for `PENDING_L1` PRs. */
-    showApproverActions: Boolean = false,
+    /**
+     * The PR status at which this viewer may act — Brand Manager (L1) passes
+     * `PENDING_L1`, Category Lead (L2) passes `PENDING_L2`. When the PR is at that
+     * status, an approve / send-back / reject panel shows. `null` = read-only.
+     */
+    approvableStatus: PrStatus? = null,
     /** Called after a successful approve / send-back / reject — used to pop back to the queue. */
     onActionComplete: (() -> Unit)? = null,
 ) {
@@ -86,8 +90,9 @@ fun PrDetailScreen(
         if (state.actionCompleted) onActionComplete?.invoke()
     }
 
-    val approverActions = if (showApproverActions) {
+    val approverActions = if (approvableStatus != null) {
         ApproverActionState(
+            approvableStatus = approvableStatus,
             isActing = state.isActing,
             actionError = state.actionError,
             onApprove = viewModel::approve,
@@ -143,6 +148,7 @@ private fun DetailTopBar(title: String, onBack: () -> Unit) {
  * PR detail is opened from the approval queue.
  */
 private class ApproverActionState(
+    val approvableStatus: PrStatus,
     val isActing: Boolean,
     val actionError: String?,
     val onApprove: (String?) -> Unit,
@@ -162,8 +168,8 @@ private fun DetailContent(
         pr.status == PrStatus.L4_RELEASED &&
         pr.invoices.isEmpty()
 
-    // Brand Manager L1: the approve / send-back / reject panel is only live at PENDING_L1.
-    val canApprove = approverActions != null && pr.status == PrStatus.PENDING_L1
+    // The approve / send-back / reject panel is only live at this viewer's approvable status.
+    val canApprove = approverActions != null && pr.status == approverActions.approvableStatus
 
     Column(
         modifier = Modifier

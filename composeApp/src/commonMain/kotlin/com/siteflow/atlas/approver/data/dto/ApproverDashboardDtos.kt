@@ -1,29 +1,34 @@
-package com.siteflow.atlas.brandmanager.data.dto
+package com.siteflow.atlas.approver.data.dto
 
+import com.siteflow.atlas.approver.domain.model.ApproverDashboard
 import com.siteflow.atlas.budget.domain.model.BrandAllocation
-import com.siteflow.atlas.brandmanager.domain.model.BrandDashboard
 import kotlinx.serialization.Serializable
 import kotlin.math.roundToLong
 
-/** `GET /api/v1/dashboard` when the caller is a BRAND_MANAGER — role-specific shape. */
+/**
+ * `GET /api/v1/dashboard` for the L1/L2 approver roles. The endpoint is
+ * role-aware: a Brand Manager gets `pendingL1`, a Category Lead gets
+ * `pendingL2`; both carry per-(brand, budgetType) `wallets`.
+ */
 @Serializable
-data class BrandDashboardResponseDto(
+data class ApproverDashboardResponseDto(
     val success: Boolean = false,
-    val data: BrandDashboardDataDto? = null,
+    val data: ApproverDashboardDataDto? = null,
     val error: String? = null,
     val errorCode: String? = null,
 )
 
 @Serializable
-data class BrandDashboardDataDto(
+data class ApproverDashboardDataDto(
     val brandIds: List<String> = emptyList(),
+    val categoryIds: List<String> = emptyList(),
     val pendingL1: Int = 0,
-    val clarification: Int = 0,
-    val wallets: List<BrandWalletRowDto> = emptyList(),
+    val pendingL2: Int = 0,
+    val wallets: List<ApproverWalletRowDto> = emptyList(),
 )
 
 @Serializable
-data class BrandWalletRowDto(
+data class ApproverWalletRowDto(
     val brandId: String = "",
     val brand: String = "",
     val budgetType: String = "",
@@ -34,8 +39,8 @@ data class BrandWalletRowDto(
     val available: Double = 0.0,
 )
 
-fun BrandDashboardDataDto.toDomain(): BrandDashboard {
-    // Collapse the per-(brand, budgetType) wallet rows into one bucket per brand.
+fun ApproverDashboardDataDto.toDomain(): ApproverDashboard {
+    // Collapse the per-(brand, budgetType) rows into one bucket per brand.
     val byBrand = wallets
         .groupBy { it.brandId to it.brand }
         .map { (key, rows) ->
@@ -50,9 +55,9 @@ fun BrandDashboardDataDto.toDomain(): BrandDashboard {
         }
         .sortedByDescending { it.sanctioned }
 
-    return BrandDashboard(
-        pendingL1 = pendingL1,
-        clarification = clarification,
+    return ApproverDashboard(
+        // Only one of the two is non-zero for a given role.
+        pendingApprovals = pendingL1 + pendingL2,
         fy = wallets.firstOrNull()?.fy.orEmpty(),
         sanctioned = wallets.sumOf { it.sanctioned }.roundToLong(),
         committed = wallets.sumOf { it.committed }.roundToLong(),

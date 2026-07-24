@@ -1,28 +1,28 @@
-package com.siteflow.atlas.brandmanager.domain
+package com.siteflow.atlas.approver.domain
 
+import com.siteflow.atlas.approver.data.ApproverDashboardRepository
+import com.siteflow.atlas.approver.domain.model.ApproverDashboard
 import com.siteflow.atlas.core.data.networking.result.onError
 import com.siteflow.atlas.core.data.networking.result.onSuccess
-import com.siteflow.atlas.brandmanager.data.BrandDashboardRepository
-import com.siteflow.atlas.brandmanager.domain.model.BrandDashboard
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class BrandDashboardState(
+data class ApproverDashboardState(
     val isLoading: Boolean = true,
-    val dashboard: BrandDashboard? = null,
+    val dashboard: ApproverDashboard? = null,
     val error: String? = null,
 )
 
-/** Loads the Brand Manager dashboard (`/dashboard`, BM shape). */
-class BrandDashboardViewModel(
+/** Loads the L1/L2 approver dashboard (`/dashboard`, role-aware). */
+class ApproverDashboardViewModel(
     private val scope: CoroutineScope,
-    private val repository: BrandDashboardRepository,
+    private val repository: ApproverDashboardRepository,
 ) {
 
-    private val _state = MutableStateFlow(BrandDashboardState())
+    private val _state = MutableStateFlow(ApproverDashboardState())
     val state = _state.asStateFlow()
 
     init {
