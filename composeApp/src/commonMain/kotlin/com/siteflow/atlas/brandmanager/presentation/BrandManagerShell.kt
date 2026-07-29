@@ -37,6 +37,7 @@ import com.siteflow.atlas.core.presentation.design.appColors
 import com.siteflow.atlas.budget.presentation.BudgetScreen
 import com.siteflow.atlas.notifications.data.NotificationRepository
 import com.siteflow.atlas.notifications.presentation.NotificationScreen
+import com.siteflow.atlas.prs.presentation.PrDetailAction
 import com.siteflow.atlas.prs.presentation.PrDetailScreen
 import com.siteflow.atlas.prs.presentation.PrListScreen
 import com.siteflow.atlas.profile.presentation.ProfileScreen
@@ -192,7 +193,7 @@ fun BrandManagerShell(
                         prRef = ref,
                         onBack = { navController.popBackStack() },
                         // BM is the L1 approver: the decision panel shows at PENDING_L1.
-                        approvableStatus = PrStatus.PENDING_L1,
+                        action = PrDetailAction.Approve(PrStatus.PENDING_L1),
                         onActionComplete = { navController.popBackStack() },
                     )
                 }

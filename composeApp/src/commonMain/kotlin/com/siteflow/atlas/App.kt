@@ -13,8 +13,12 @@ import com.siteflow.atlas.core.presentation.design.appColors
 import com.siteflow.atlas.brandmanager.presentation.BrandManagerShell
 import com.siteflow.atlas.categorylead.presentation.CategoryLeadShell
 import com.siteflow.atlas.dashboard.presentation.HomeShell
+import com.siteflow.atlas.finance.presentation.FinanceShell
 import com.siteflow.atlas.login.data.dto.UserRole
 import com.siteflow.atlas.login.presentation.LoginScreen
+import com.siteflow.atlas.negotiation.presentation.NegotiationShell
+import com.siteflow.atlas.pocreation.presentation.PoCreationShell
+import com.siteflow.atlas.procurement.presentation.ProcurementShell
 import com.siteflow.atlas.splash.SplashScreen
 import com.siteflow.atlas.vendor.presentation.VendorShell
 import org.koin.compose.koinInject
@@ -57,6 +61,10 @@ private fun RoleGate(
         UserRole.VENDOR -> VendorShell(onLogout = onLogout)
         UserRole.BRAND_MANAGER -> BrandManagerShell(onLogout = onLogout)
         UserRole.CATEGORY_LEAD -> CategoryLeadShell(onLogout = onLogout)
+        UserRole.PO_CREATION -> PoCreationShell(onLogout = onLogout)
+        UserRole.FINANCE -> FinanceShell(onLogout = onLogout)
+        UserRole.PROCUREMENT_NEGOTIATION -> NegotiationShell(onLogout = onLogout)
+        UserRole.PROCUREMENT_PO_RELEASE -> ProcurementShell(onLogout = onLogout)
         else -> HomeShell(onLogout = onLogout)
     }
 }

@@ -20,6 +20,13 @@ object AppConstants {
         const val BUDGET_WALLET          = "/budget/wallet"
         const val JOBS                   = "/jobs"
         const val JOB_QUOTE_SUFFIX       = "/quote"       // "$JOBS/{ref}/quote" — vendor submits quote
+        const val JOB_CONVERT_SUFFIX     = "/convert-to-pr"  // POST { finalAmount, remarks?, procurementCheckRequired? } — ME
+        const val JOB_REJECT_QUOTE_SUFFIX = "/reject-quote"  // POST { mode(SOFT|HARD), reason } — ME
+        const val JOB_CANCEL_SUFFIX      = "/cancel"      // POST { reason? } — ME cancels the job
+        const val NEGOTIATIONS           = "/negotiations" // GET → list of job refs in the negotiation queue
+        const val NEG_APPROVE_SUFFIX     = "/approve"      // POST { negotiatedAmount?, comment? }
+        const val NEG_REJECT_SUFFIX      = "/reject"       // POST { reason }
+        const val NEG_CLARIFY_SUFFIX     = "/clarify"      // POST { clarificationMessage }
         const val FILES_UPLOAD           = "/files/upload" // multipart upload → { fileId }
         const val PRS                    = "/prs"
         const val INVOICES               = "/invoices"
@@ -37,6 +44,15 @@ object AppConstants {
         const val PR_APPROVE_SUFFIX      = "/approve"            // POST { comment }
         const val PR_REJECT_SUFFIX       = "/reject"             // POST { reason }
         const val PR_CLARIFY_SUFFIX      = "/ask-clarification"  // POST { message } — "send back"
+        // PO lifecycle actions — appended to "$PO/{prRef}".
+        const val PO                     = "/po"
+        const val PO_NUMBER_SUFFIX       = "/po-number"          // POST { poNumber, validityEndDate? } — PO Creation
+        const val PO_CONFIRM_L2_SUFFIX   = "/confirm-l2"         // POST — Finance release (PO_ENTERED → L2_RELEASED)
+        const val PO_CONFIRM_L4_SUFFIX   = "/confirm-l4"         // POST — Procurement release (L2_RELEASED → L4_RELEASED)
+        // Invoice review actions (Finance) — appended to "$INVOICES/{invoiceId}".
+        const val INVOICE_APPROVE_SUFFIX = "/approve"            // POST — Finance approves invoice
+        const val INVOICE_REJECT_SUFFIX  = "/reject"             // POST { reason } — Finance rejects invoice
+        const val INVOICE_CLARIFY_SUFFIX = "/ask-clarification"  // POST { message } — Finance requests docs
         const val NOTIFICATIONS_IN_APP   = "/notifications/in-app"
         const val NOTIFICATIONS_UNREAD   = "/notifications/in-app/unread-count"
     }

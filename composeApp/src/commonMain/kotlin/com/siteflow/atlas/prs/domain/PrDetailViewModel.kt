@@ -4,6 +4,7 @@ import com.siteflow.atlas.core.data.networking.result.onError
 import com.siteflow.atlas.core.data.networking.result.onSuccess
 import com.siteflow.atlas.prs.data.PrDetailRepository
 import com.siteflow.atlas.prs.domain.model.PrDetail
+import com.siteflow.atlas.prs.domain.model.ReleaseLevel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -73,6 +74,13 @@ class PrDetailViewModel(
 
     /** Brand Manager L1: send the PR back to the raiser for clarification. */
     fun sendBack(message: String) = act { repository.askClarification(ref, message) }
+
+    /** PO Creation: record the SAP PO number (PO_PENDING → PO_ENTERED). */
+    fun enterPoNumber(poNumber: String, validityEndDate: String? = null) =
+        act { repository.enterPoNumber(ref, poNumber, validityEndDate) }
+
+    /** Finance (L2) / Procurement (L4): confirm the PO release. */
+    fun release(level: ReleaseLevel) = act { repository.confirmRelease(ref, level) }
 
     fun dismissActionError() = _state.update { it.copy(actionError = null) }
 

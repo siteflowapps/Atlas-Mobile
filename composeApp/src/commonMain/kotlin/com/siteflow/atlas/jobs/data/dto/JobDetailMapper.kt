@@ -54,7 +54,9 @@ private fun JobDetailDto.buildTimeline(quoted: Long?): List<JobTimelineEntry> {
     }
     vendorSubmission?.submittedAt?.let {
         val q = quoted?.let { amt -> "quote ${CurrencyUtils.formatInr(amt)}" }
-        entries += JobTimelineEntry("Vendor submitted — ${vendor?.name ?: "vendor"}", q, it)
+        val note = vendorSubmission?.notes?.takeIf { n -> n.isNotBlank() }?.let { n -> "“$n”" }
+        val subtitle = listOfNotNull(q, note).joinToString(" · ").ifBlank { null }
+        entries += JobTimelineEntry("Vendor submitted — ${vendor?.name ?: "vendor"}", subtitle, it)
     }
     convertedToPrRef?.let {
         entries += JobTimelineEntry("Converted to $it", "The PR is now in the approval chain.", null)

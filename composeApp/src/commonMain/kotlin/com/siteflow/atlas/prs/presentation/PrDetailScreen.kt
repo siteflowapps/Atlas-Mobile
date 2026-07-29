@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -39,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import com.siteflow.atlas.core.domain.CurrencyUtils
 import com.siteflow.atlas.core.domain.DateUtils
 import com.siteflow.atlas.core.presentation.AppStrings
@@ -53,6 +55,7 @@ import com.siteflow.atlas.core.presentation.design.appColors
 import com.siteflow.atlas.core.domain.model.PrStatus
 import com.siteflow.atlas.prs.domain.PrDetailViewModel
 import com.siteflow.atlas.prs.domain.model.Invoice
+import com.siteflow.atlas.prs.domain.model.ReleaseLevel
 import com.siteflow.atlas.prs.domain.model.PrDetail
 import com.siteflow.atlas.prs.domain.model.ShortCloseSummary
 import com.siteflow.atlas.prs.domain.model.TimelineEntry
@@ -72,12 +75,13 @@ fun PrDetailScreen(
     /** When set (vendor portal), an "upload proof & invoice" CTA shows for action-needed PRs. */
     onSubmitInvoice: (() -> Unit)? = null,
     /**
-     * The PR status at which this viewer may act — Brand Manager (L1) passes
-     * `PENDING_L1`, Category Lead (L2) passes `PENDING_L2`. When the PR is at that
-     * status, an approve / send-back / reject panel shows. `null` = read-only.
+     * The role-specific action this viewer may take, shown as a panel only when the
+     * PR is at the action's `activeStatus`. `null` = read-only. See [PrDetailAction]:
+     * Brand Manager / Category Lead pass `Approve`, PO Creation `EnterPo`, and
+     * Finance / Procurement `Release`.
      */
-    approvableStatus: PrStatus? = null,
-    /** Called after a successful approve / send-back / reject — used to pop back to the queue. */
+    action: PrDetailAction? = null,
+    /** Called after a successful action — used to pop back to the queue. */
     onActionComplete: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.appColors
@@ -85,22 +89,24 @@ fun PrDetailScreen(
 
     LaunchedEffect(prRef) { viewModel.start(prRef) }
 
-    // Pop back to the queue once an approval action succeeds.
+    // Pop back to the queue once an action succeeds.
     LaunchedEffect(state.actionCompleted) {
         if (state.actionCompleted) onActionComplete?.invoke()
     }
 
-    val approverActions = if (approvableStatus != null) {
-        ApproverActionState(
-            approvableStatus = approvableStatus,
+    val handles = action?.let {
+        PrActionHandles(
+            action = it,
             isActing = state.isActing,
             actionError = state.actionError,
             onApprove = viewModel::approve,
             onSendBack = viewModel::sendBack,
             onReject = viewModel::reject,
+            onEnterPo = viewModel::enterPoNumber,
+            onRelease = viewModel::release,
             onDismissError = viewModel::dismissActionError,
         )
-    } else null
+    }
 
     Column(
         modifier = modifier.fillMaxSize().background(colors.screenBackground),
@@ -113,7 +119,7 @@ fun PrDetailScreen(
             hasContent = state.detail != null,
             onRetry = viewModel::load,
         ) {
-            state.detail?.let { DetailContent(it, onSubmitInvoice, approverActions) }
+            state.detail?.let { DetailContent(it, onSubmitInvoice, handles) }
         }
     }
 }
@@ -144,16 +150,19 @@ private fun DetailTopBar(title: String, onBack: () -> Unit) {
 }
 
 /**
- * Brand Manager L1 approval action wiring, passed into [DetailContent] when the
- * PR detail is opened from the approval queue.
+ * Role-specific action wiring, passed into [DetailContent] when the PR detail is
+ * opened from a role queue. Which callback fires is selected by [action] — see
+ * [PrDetailAction].
  */
-private class ApproverActionState(
-    val approvableStatus: PrStatus,
+private class PrActionHandles(
+    val action: PrDetailAction,
     val isActing: Boolean,
     val actionError: String?,
     val onApprove: (String?) -> Unit,
     val onSendBack: (String) -> Unit,
     val onReject: (String) -> Unit,
+    val onEnterPo: (String, String?) -> Unit,
+    val onRelease: (ReleaseLevel) -> Unit,
     val onDismissError: () -> Unit,
 )
 
@@ -161,15 +170,12 @@ private class ApproverActionState(
 private fun DetailContent(
     pr: PrDetail,
     onSubmitInvoice: (() -> Unit)? = null,
-    approverActions: ApproverActionState? = null,
+    handles: PrActionHandles? = null,
 ) {
     // Vendor action: a released PR with no invoice yet needs a proof/invoice submission.
     val needsInvoice = onSubmitInvoice != null &&
         pr.status == PrStatus.L4_RELEASED &&
         pr.invoices.isEmpty()
-
-    // The approve / send-back / reject panel is only live at this viewer's approvable status.
-    val canApprove = approverActions != null && pr.status == approverActions.approvableStatus
 
     Column(
         modifier = Modifier
@@ -188,7 +194,14 @@ private fun DetailContent(
             )
         }
 
-        if (canApprove) ApproverActionPanel(approverActions)
+        // The action panel is only live when the PR is at this action's active status.
+        if (handles != null && pr.status == handles.action.activeStatus) {
+            when (val a = handles.action) {
+                is PrDetailAction.Approve -> ApproverActionPanel(handles)
+                is PrDetailAction.EnterPo -> EnterPoPanel(handles)
+                is PrDetailAction.Release -> ReleasePanel(handles, a.level)
+            }
+        }
 
         if (pr.timeline.isNotEmpty()) ApprovalChainCard(pr.timeline)
 
@@ -218,11 +231,14 @@ private fun DetailContent(
     }
 }
 
+/** SAP purchase-order numbers are exactly 10 digits (`^\d{10}$`). */
+private const val PO_NUMBER_LENGTH = 10
+
 private enum class BmAction { Approve, SendBack, Reject }
 
 /** Brand Manager L1 decision panel — Approve / Send back / Reject, each behind a reason dialog. */
 @Composable
-private fun ApproverActionPanel(actions: ApproverActionState) {
+private fun ApproverActionPanel(actions: PrActionHandles) {
     val colors = MaterialTheme.appColors
     var open by remember { mutableStateOf<BmAction?>(null) }
 
@@ -325,6 +341,114 @@ private fun ActionReasonDialog(
             }
         },
     )
+}
+
+/** PO Creation panel — capture the 10-digit SAP PO number for a PO_PENDING PR. */
+@Composable
+private fun EnterPoPanel(actions: PrActionHandles) {
+    val colors = MaterialTheme.appColors
+    var poNumber by remember { mutableStateOf("") }
+    val isValid = poNumber.length == PO_NUMBER_LENGTH && poNumber.all { it.isDigit() }
+    val showError = poNumber.isNotEmpty() && !isValid
+
+    AtlasCard(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = AppStrings.PO_ENTRY_PANEL_TITLE,
+            color = colors.secondaryText,
+            fontSize = AppDimens.fontSm,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(Modifier.height(AppDimens.spaceMd))
+        AtlasTextField(
+            value = poNumber,
+            onValueChange = { input -> poNumber = input.filter { it.isDigit() }.take(PO_NUMBER_LENGTH) },
+            label = AppStrings.PO_ENTRY_FIELD_LABEL,
+            placeholder = AppStrings.PO_ENTRY_PLACEHOLDER,
+            errorMessage = if (showError) AppStrings.PO_ENTRY_INVALID else null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            enabled = !actions.isActing,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (!showError) {
+            Spacer(Modifier.height(AppDimens.spaceXxs))
+            Text(text = AppStrings.PO_ENTRY_HINT, color = colors.secondaryText, fontSize = AppDimens.fontSm)
+        }
+        Spacer(Modifier.height(AppDimens.spaceMd))
+        AtlasButton(
+            text = AppStrings.PO_ENTRY_SUBMIT,
+            onClick = { actions.onEnterPo(poNumber, null) },
+            enabled = isValid && !actions.isActing,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        actions.actionError?.let {
+            Spacer(Modifier.height(AppDimens.spaceSm))
+            Text(text = it, color = colors.error, fontSize = AppDimens.fontSm)
+        }
+    }
+}
+
+/** Finance (L2) / Procurement (L4) panel — confirm the SAP PO release behind a dialog. */
+@Composable
+private fun ReleasePanel(actions: PrActionHandles, level: ReleaseLevel) {
+    val colors = MaterialTheme.appColors
+    var confirming by remember { mutableStateOf(false) }
+    val isL2 = level == ReleaseLevel.L2
+
+    AtlasCard(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = if (isL2) AppStrings.REL_PANEL_TITLE_L2 else AppStrings.REL_PANEL_TITLE_L4,
+            color = colors.secondaryText,
+            fontSize = AppDimens.fontSm,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(Modifier.height(AppDimens.spaceXs))
+        Text(
+            text = if (isL2) AppStrings.REL_PANEL_SUB_L2 else AppStrings.REL_PANEL_SUB_L4,
+            color = colors.secondaryText,
+            fontSize = AppDimens.fontSm,
+        )
+        Spacer(Modifier.height(AppDimens.spaceMd))
+        AtlasButton(
+            text = if (isL2) AppStrings.REL_BTN_L2 else AppStrings.REL_BTN_L4,
+            onClick = { confirming = true },
+            enabled = !actions.isActing,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        actions.actionError?.let {
+            Spacer(Modifier.height(AppDimens.spaceSm))
+            Text(text = it, color = colors.error, fontSize = AppDimens.fontSm)
+        }
+    }
+
+    if (confirming) {
+        AlertDialog(
+            onDismissRequest = { confirming = false },
+            containerColor = colors.cardBackground,
+            title = { Text(text = AppStrings.REL_CONFIRM_TITLE, color = colors.primaryText) },
+            text = {
+                Text(
+                    text = if (isL2) AppStrings.REL_PANEL_SUB_L2 else AppStrings.REL_PANEL_SUB_L4,
+                    color = colors.secondaryText,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        actions.onRelease(level)
+                        confirming = false
+                    },
+                    enabled = !actions.isActing,
+                ) {
+                    Text(text = AppStrings.BTN_CONFIRM, color = colors.brandPrimary)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirming = false }) {
+                    Text(text = AppStrings.BTN_CANCEL, color = colors.secondaryText)
+                }
+            },
+        )
+    }
 }
 
 @Composable

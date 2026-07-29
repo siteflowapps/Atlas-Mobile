@@ -125,6 +125,7 @@ fun VendorShell(
                         jobRef = ref,
                         onBack = { navController.popBackStack() },
                         onSubmitQuote = { navController.navigate(AppDestination.SubmitQuote.route(ref)) },
+                        isVendor = true,
                     )
                 }
                 composable(

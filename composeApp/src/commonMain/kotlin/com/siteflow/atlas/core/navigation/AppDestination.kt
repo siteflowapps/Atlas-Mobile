@@ -32,6 +32,20 @@ sealed class AppDestination(val route: String) {
     object CatPrs : AppDestination("cat-prs")
     object CatDashboard : AppDestination("cat-dashboard")
 
+    // ── PO Creation portal destinations ───────────────────
+    object PoQueue : AppDestination("po-queue")
+
+    // ── Finance portal destinations ───────────────────────
+    object FinDashboard : AppDestination("finance-dashboard")
+    object FinRelease : AppDestination("finance-po-release")
+    object FinInvoices : AppDestination("finance-invoices")
+
+    // ── Procurement portal destinations ───────────────────
+    object ProcRelease : AppDestination("procurement-po-release")
+
+    // ── Procurement Negotiation portal destinations ───────
+    object NegJobs : AppDestination("negotiation-jobs")
+
     /** Invoice tracking detail — `invoiceId` passed on tap. */
     object InvoiceDetail : AppDestination("invoice-detail/{invoiceId}") {
         const val ARG = "invoiceId"

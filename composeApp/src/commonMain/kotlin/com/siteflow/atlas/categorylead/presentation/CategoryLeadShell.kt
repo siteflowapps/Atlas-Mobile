@@ -37,6 +37,7 @@ import com.siteflow.atlas.core.presentation.design.appColors
 import com.siteflow.atlas.budget.presentation.BudgetScreen
 import com.siteflow.atlas.notifications.data.NotificationRepository
 import com.siteflow.atlas.notifications.presentation.NotificationScreen
+import com.siteflow.atlas.prs.presentation.PrDetailAction
 import com.siteflow.atlas.prs.presentation.PrDetailScreen
 import com.siteflow.atlas.prs.presentation.PrListScreen
 import com.siteflow.atlas.profile.presentation.ProfileScreen
@@ -183,7 +184,7 @@ fun CategoryLeadShell(
                         prRef = ref,
                         onBack = { navController.popBackStack() },
                         // CL is the L2 approver: the decision panel shows at PENDING_L2.
-                        approvableStatus = PrStatus.PENDING_L2,
+                        action = PrDetailAction.Approve(PrStatus.PENDING_L2),
                         onActionComplete = { navController.popBackStack() },
                     )
                 }

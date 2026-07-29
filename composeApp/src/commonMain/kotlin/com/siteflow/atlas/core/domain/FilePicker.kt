@@ -26,6 +26,9 @@ enum class FileKind(val mimeTypes: List<String>) {
             "application/x-zip-compressed",
         )
     ),
+
+    /** Supporting documents — a PDF or an image. */
+    PDF_OR_IMAGE(listOf("application/pdf", "image/jpeg", "image/png")),
 }
 
 /**

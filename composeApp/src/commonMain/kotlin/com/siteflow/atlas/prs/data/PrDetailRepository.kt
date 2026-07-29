@@ -6,6 +6,7 @@ import com.siteflow.atlas.core.presentation.AppStrings
 import com.siteflow.atlas.prs.data.dto.ApprovalActionResponseDto
 import com.siteflow.atlas.prs.data.dto.toDomain
 import com.siteflow.atlas.prs.domain.model.PrDetail
+import com.siteflow.atlas.prs.domain.model.ReleaseLevel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
@@ -52,6 +53,17 @@ class PrDetailRepository(private val api: PrDetailApi) {
     /** Brand Manager L1 send-back — returns the PR to the raiser for clarification. */
     suspend fun askClarification(ref: String, message: String): NetworkResult<Unit, ApiError> =
         api.askClarification(ref, message).unwrap()
+
+    /** PO Creation — record the SAP PO number (PO_PENDING → PO_ENTERED). */
+    suspend fun enterPoNumber(ref: String, poNumber: String, validityEndDate: String?): NetworkResult<Unit, ApiError> =
+        api.enterPoNumber(ref, poNumber, validityEndDate).unwrap()
+
+    /** Finance / Procurement — confirm the L2 or L4 PO release. */
+    suspend fun confirmRelease(ref: String, level: ReleaseLevel): NetworkResult<Unit, ApiError> =
+        when (level) {
+            ReleaseLevel.L2 -> api.confirmL2(ref)
+            ReleaseLevel.L4 -> api.confirmL4(ref)
+        }.unwrap()
 
     private fun NetworkResult<ApprovalActionResponseDto, ApiError>.unwrap(): NetworkResult<Unit, ApiError> =
         when (this) {

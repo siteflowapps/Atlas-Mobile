@@ -12,6 +12,8 @@ enum class JobStatus(val apiKey: String, val label: String, val tone: StatusTone
     AWAITING_VENDOR("AWAITING_VENDOR", "Awaiting vendor", StatusTone.Warning),
     SENT_TO_VENDOR("SENT_TO_VENDOR", "Sent to vendor", StatusTone.Info),
     VENDOR_SUBMITTED("VENDOR_SUBMITTED", "Ready to review", StatusTone.Success),
+    PROCUREMENT_NEGOTIATION_PENDING("PROCUREMENT_NEGOTIATION_PENDING", "In negotiation", StatusTone.Info),
+    REVISION_REQUESTED("REVISION_REQUESTED", "Revision requested", StatusTone.Warning),
     CONVERTED("CONVERTED", "Converted to PR", StatusTone.Neutral),
     REJECTED("REJECTED", "Quote rejected", StatusTone.Danger),
     CANCELLED("CANCELLED", "Cancelled", StatusTone.Danger),

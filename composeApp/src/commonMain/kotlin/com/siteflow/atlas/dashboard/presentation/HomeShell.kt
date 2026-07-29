@@ -14,6 +14,7 @@ import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -36,7 +37,9 @@ import com.siteflow.atlas.core.presentation.components.navigation.AtlasBottomBar
 import com.siteflow.atlas.core.presentation.components.navigation.AtlasBottomNavItem
 import com.siteflow.atlas.core.presentation.design.appColors
 import com.siteflow.atlas.dashboard.domain.DashboardViewModel
+import com.siteflow.atlas.jobs.domain.JobActionViewModel
 import com.siteflow.atlas.jobs.presentation.JobDetailScreen
+import com.siteflow.atlas.jobs.presentation.MeJobHandles
 import com.siteflow.atlas.jobs.presentation.JobsScreen
 import com.siteflow.atlas.prs.presentation.PrDetailScreen
 import com.siteflow.atlas.prs.presentation.PrListScreen
@@ -162,7 +165,24 @@ fun HomeShell(
                     val ref = entry.arguments
                         ?.read { getStringOrNull(AppDestination.JobDetail.ARG) }
                         .orEmpty()
-                    JobDetailScreen(jobRef = ref, onBack = { navController.popBackStack() })
+                    val jobActionViewModel: JobActionViewModel = koinInject()
+                    val jobActionState by jobActionViewModel.state.collectAsState()
+                    LaunchedEffect(ref) { jobActionViewModel.start(ref) }
+                    LaunchedEffect(jobActionState.actionCompleted) {
+                        if (jobActionState.actionCompleted) navController.popBackStack()
+                    }
+                    JobDetailScreen(
+                        jobRef = ref,
+                        onBack = { navController.popBackStack() },
+                        meActions = MeJobHandles(
+                            isActing = jobActionState.isActing,
+                            actionError = jobActionState.actionError,
+                            onConvert = jobActionViewModel::convertToPr,
+                            onRejectQuote = jobActionViewModel::rejectQuote,
+                            onCancel = jobActionViewModel::cancel,
+                            onDismissError = jobActionViewModel::dismissActionError,
+                        ),
+                    )
                 }
             }
         }

@@ -9,6 +9,7 @@ import com.siteflow.atlas.core.domain.IdempotencyKey
 import com.siteflow.atlas.prs.data.dto.ApprovalActionResponseDto
 import com.siteflow.atlas.prs.data.dto.ApprovalCommentRequest
 import com.siteflow.atlas.prs.data.dto.AskClarificationRequest
+import com.siteflow.atlas.prs.data.dto.EnterPoNumberRequest
 import com.siteflow.atlas.prs.data.dto.PrDetailResponseDto
 import com.siteflow.atlas.prs.data.dto.PrInvoicesResponseDto
 import com.siteflow.atlas.prs.data.dto.RejectPrRequest
@@ -51,6 +52,28 @@ class PrDetailApi(private val client: HttpClient) {
     suspend fun askClarification(ref: String, message: String): NetworkResult<ApprovalActionResponseDto, ApiError> =
         post(ref, AppConstants.Endpoints.PR_CLARIFY_SUFFIX, AskClarificationRequest(message = message))
 
+    /** `POST /po/{ref}/po-number` — PO Creation records the SAP PO number (PO_PENDING → PO_ENTERED). */
+    suspend fun enterPoNumber(
+        ref: String,
+        poNumber: String,
+        validityEndDate: String?,
+    ): NetworkResult<ApprovalActionResponseDto, ApiError> =
+        postPo(
+            ref,
+            AppConstants.Endpoints.PO_NUMBER_SUFFIX,
+            EnterPoNumberRequest(poNumber = poNumber, validityEndDate = validityEndDate?.ifBlank { null }),
+        )
+
+    /** `POST /po/{ref}/confirm-l2` — Finance confirms the L2 release (PO_ENTERED → L2_RELEASED). */
+    suspend fun confirmL2(ref: String): NetworkResult<ApprovalActionResponseDto, ApiError> =
+        postPoNoBody(ref, AppConstants.Endpoints.PO_CONFIRM_L2_SUFFIX)
+
+    /** `POST /po/{ref}/confirm-l4` — Procurement confirms the final L4 release (L2_RELEASED → L4_RELEASED). */
+    suspend fun confirmL4(ref: String): NetworkResult<ApprovalActionResponseDto, ApiError> =
+        postPoNoBody(ref, AppConstants.Endpoints.PO_CONFIRM_L4_SUFFIX)
+
+    private fun poBase(ref: String) = NetworkConfig.BASE_URL + AppConstants.Endpoints.PO + "/" + ref
+
     private suspend inline fun <reified T> post(
         ref: String,
         suffix: String,
@@ -62,6 +85,33 @@ class PrDetailApi(private val client: HttpClient) {
                     contentType(ContentType.Application.Json)
                     header(AppConstants.Headers.IDEMPOTENCY_KEY, IdempotencyKey.generate())
                     setBody(body)
+                }
+            },
+        )
+
+    private suspend inline fun <reified T> postPo(
+        ref: String,
+        suffix: String,
+        body: T,
+    ): NetworkResult<ApprovalActionResponseDto, ApiError> =
+        safeRequest(
+            block = {
+                client.post(poBase(ref) + suffix) {
+                    contentType(ContentType.Application.Json)
+                    header(AppConstants.Headers.IDEMPOTENCY_KEY, IdempotencyKey.generate())
+                    setBody(body)
+                }
+            },
+        )
+
+    private suspend fun postPoNoBody(
+        ref: String,
+        suffix: String,
+    ): NetworkResult<ApprovalActionResponseDto, ApiError> =
+        safeRequest(
+            block = {
+                client.post(poBase(ref) + suffix) {
+                    header(AppConstants.Headers.IDEMPOTENCY_KEY, IdempotencyKey.generate())
                 }
             },
         )

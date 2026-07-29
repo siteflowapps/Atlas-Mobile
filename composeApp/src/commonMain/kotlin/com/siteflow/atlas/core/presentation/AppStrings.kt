@@ -40,6 +40,8 @@ object AppStrings {
     const val NAV_BRAND_PRS    = "PRs"
     const val NAV_DASHBOARD    = "Dashboard"
     const val NAV_INVOICES     = "Invoices"
+    const val NAV_PO_QUEUE     = "PO queue"
+    const val NAV_RELEASES     = "Releases"
 
     // ── Raise PR (create job) ─────────────────────────────
     const val RAISE_PR_TITLE        = "Raise PR"
@@ -183,6 +185,27 @@ object AppStrings {
     const val JOB_DETAIL_CONV_PREFIX  = "This job was converted to "
     const val JOB_DETAIL_CONV_SUFFIX  = ". Track it in My PRs."
     const val JOB_DETAIL_DASH         = "—"
+    const val JOB_DETAIL_NOTES        = "NOTES"
+    const val JOB_DETAIL_QUOTE_INFO   = "RCPL will review and convert this into a PR. You'll be notified when the PO is released."
+    // ME "YOUR ACTION" card (verify & convert)
+    const val JOB_ME_ACTION_LABEL     = "YOUR ACTION"
+    const val JOB_ME_VERIFY_TITLE     = "Verify & convert to PR"
+    const val JOB_ME_VERIFY_SUB       = "Quote received! Review the submission below and convert to a PR to start the approval workflow."
+    const val JOB_ME_CONVERT          = "Convert to PR"
+    const val JOB_ME_REJECT_QUOTE     = "Reject vendor's quote"
+    const val JOB_ME_CANCEL           = "Cancel job"
+    const val JOB_CONVERT_TITLE       = "Convert to PR"
+    const val JOB_CONVERT_AMOUNT_LABEL = "Final amount"
+    const val JOB_CONVERT_AMOUNT_HINT = "Edit if you negotiated a different amount"
+    const val JOB_CONVERT_REMARKS_HINT = "Remarks (optional)"
+    const val JOB_REJECT_TITLE        = "Reject vendor's quote"
+    const val JOB_REJECT_HINT         = "Reason for rejection"
+    const val JOB_REJECT_MODE_SOFT    = "Send back"
+    const val JOB_REJECT_MODE_HARD    = "Reject"
+    const val JOB_REJECT_SOFT_DESC    = "Send the quote back — the vendor can submit a revised quote."
+    const val JOB_REJECT_HARD_DESC    = "Reject the quote outright."
+    const val JOB_CANCEL_TITLE        = "Cancel job"
+    const val JOB_CANCEL_HINT         = "Reason (optional)"
 
     // ── Dashboard (ME — Home) ─────────────────────────────
     const val DASH_GREETING_PREFIX = "Welcome back"
@@ -245,6 +268,74 @@ object AppStrings {
     const val CL_MY_PRS_TITLE        = "Category PRs"
     const val CL_MY_PRS_EMPTY        = "No PRs in your portfolio yet"
     const val CL_MY_PRS_EMPTY_SUB    = "PRs across your category will appear here."
+
+    // ── PO Creation ───────────────────────────────────────
+    const val PO_QUEUE_TITLE         = "PO entry queue"
+    const val PO_QUEUE_EMPTY         = "You're all caught up"
+    const val PO_QUEUE_EMPTY_SUB     = "Approved PRs awaiting a PO number will appear here."
+    // PO entry panel (PR detail, PO_PENDING)
+    const val PO_ENTRY_PANEL_TITLE   = "Enter SAP Purchase Order number"
+    const val PO_ENTRY_FIELD_LABEL   = "PO number"
+    const val PO_ENTRY_PLACEHOLDER   = "0000000000"
+    const val PO_ENTRY_HINT          = "Enter the 10-digit PO from SAP."
+    const val PO_ENTRY_INVALID       = "PO number must be exactly 10 digits"
+    const val PO_ENTRY_SUBMIT        = "Submit PO number"
+
+    // ── Finance (Marketing Finance) ───────────────────────
+    const val FIN_DASH_TITLE         = "Finance dashboard"
+    const val FIN_DASH_AWAITING_L2   = "PRs awaiting L2 release"
+    const val FIN_DASH_INVOICES_REVIEW = "Invoices to review"
+    const val FIN_RELEASE_TITLE      = "PO release queue"
+    const val FIN_RELEASE_EMPTY      = "All caught up"
+    const val FIN_RELEASE_EMPTY_SUB  = "POs entered by the PO Creation team will appear here for your L2 release."
+    const val FIN_INVOICES_EMPTY     = "No invoices to review"
+    const val FIN_INVOICES_EMPTY_SUB = "Submitted invoices awaiting SE/GRN will appear here."
+    // Finance invoice review panel
+    const val FIN_INVOICE_PANEL_TITLE = "Invoice review"
+    const val FIN_INVOICE_APPROVE     = "Confirm SE/GRN processed"
+    const val FIN_INVOICE_CLARIFY     = "Request additional documents"
+    const val FIN_INVOICE_REJECT      = "Reject invoice"
+    const val FIN_INVOICE_REJECT_TITLE  = "Reject invoice"
+    const val FIN_INVOICE_REJECT_HINT   = "Reason for rejection"
+    const val FIN_INVOICE_CLARIFY_TITLE = "Request documents"
+    const val FIN_INVOICE_CLARIFY_HINT  = "What's needed from the vendor?"
+
+    // ── Procurement Negotiation ───────────────────────────
+    const val NEG_JOBS_TITLE     = "Negotiation queue"
+    const val NEG_JOBS_EMPTY     = "No jobs to negotiate"
+    const val NEG_JOBS_EMPTY_SUB = "Jobs with a submitted vendor quote will appear here for negotiation."
+    // Negotiation decision panel (job detail) — "Negotiate & send to ME"
+    const val NEG_ACTION_TITLE     = "Negotiate & send to ME"
+    const val NEG_VENDOR_QUOTED    = "Vendor quoted"
+    const val NEG_FINAL_AMOUNT     = "Final negotiated amount"
+    const val NEG_NOTE_LABEL       = "Negotiation note *"
+    const val NEG_NOTE_HINT        = "Why this final amount — rate basis, scope trims, benchmark, etc."
+    const val NEG_NOTE_HELPER      = "Required — recorded on the job audit log."
+    const val NEG_BTN_SEND         = "Send to ME"
+    const val NEG_BTN_ASK_VENDOR   = "Ask vendor"
+    const val NEG_BTN_REJECT       = "Reject"
+    const val NEG_DOCS_LABEL       = "Supporting documents (optional)"
+    const val NEG_DOCS_ATTACH      = "Attach PDF or image"
+    const val NEG_DOCS_UPLOADING   = "Uploading…"
+    const val NEG_DOCS_REMOVE      = "Remove"
+    const val NEG_CLARIFY_TITLE    = "Ask vendor"
+    const val NEG_CLARIFY_HINT     = "What should the vendor clarify or revise?"
+    const val NEG_REJECT_TITLE     = "Reject quote"
+    const val NEG_REJECT_HINT      = "Reason for rejection"
+
+    // ── Procurement (L4 release) ──────────────────────────
+    const val PROC_RELEASE_TITLE     = "L4 release queue"
+    const val PROC_RELEASE_EMPTY     = "All caught up"
+    const val PROC_RELEASE_EMPTY_SUB = "POs released at L2 by Finance will appear here for your L4 release."
+
+    // ── PO release panels (PR detail) ─────────────────────
+    const val REL_PANEL_TITLE_L2 = "Confirm L2 release"
+    const val REL_PANEL_TITLE_L4 = "Confirm L4 release"
+    const val REL_PANEL_SUB_L2   = "Confirm the L2 release done in SAP. Procurement will be notified to action the L4 release."
+    const val REL_PANEL_SUB_L4   = "Confirm the L4 release done in SAP. This makes the PO live and notifies the ME and Brand Manager."
+    const val REL_BTN_L2         = "Confirm L2 release"
+    const val REL_BTN_L4         = "Confirm L4 release"
+    const val REL_CONFIRM_TITLE  = "Confirm release?"
 
     // Brand Manager dashboard
     const val BM_DASH_TITLE      = "Brand dashboard"

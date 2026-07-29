@@ -44,4 +44,24 @@ class JobRepository(private val api: JobApi) {
             }
         }
     }
+
+    /** ME: verify the vendor submission and convert the job to a PR. */
+    suspend fun convertToPr(ref: String, finalAmount: Double, remarks: String?): NetworkResult<Unit, ApiError> =
+        api.convertToPr(ref, finalAmount, remarks).unwrap()
+
+    /** ME: reject the vendor's quote (SOFT sends back, HARD ends). */
+    suspend fun rejectQuote(ref: String, mode: String, reason: String): NetworkResult<Unit, ApiError> =
+        api.rejectQuote(ref, mode, reason).unwrap()
+
+    /** ME: cancel the job. */
+    suspend fun cancel(ref: String, reason: String?): NetworkResult<Unit, ApiError> =
+        api.cancel(ref, reason).unwrap()
+
+    private fun NetworkResult<com.siteflow.atlas.jobs.data.dto.JobActionResponseDto, ApiError>.unwrap(): NetworkResult<Unit, ApiError> =
+        when (this) {
+            is NetworkResult.Error -> this
+            is NetworkResult.Success ->
+                if (data.success) NetworkResult.Success(Unit)
+                else NetworkResult.Error(ApiError(-1, data.error ?: data.errorCode ?: AppStrings.ERROR_GENERIC))
+        }
 }

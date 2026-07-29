@@ -20,6 +20,13 @@ data class AskClarificationRequest(
     val message: String,
 )
 
+/** Request body for `POST /po/{prRef}/po-number` — PO Creation enters the PO number. */
+@Serializable
+data class EnterPoNumberRequest(
+    val poNumber: String,
+    val validityEndDate: String? = null,
+)
+
 /** Shared envelope for the PR approval-action endpoints. */
 @Serializable
 data class ApprovalActionResponseDto(

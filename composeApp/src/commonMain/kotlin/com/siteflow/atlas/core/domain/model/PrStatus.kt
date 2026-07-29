@@ -60,5 +60,14 @@ enum class PrStatus(val apiKey: String, val label: String, val tone: StatusTone)
 
         /** Category Lead approval queue — PRs awaiting the L2 approve/send-back/reject decision. */
         val L2_APPROVALS_FILTER: String = csv(listOf(PENDING_L2))
+
+        /** PO Creation queue — approved PRs awaiting a PO number. */
+        val PO_CREATION_FILTER: String = csv(listOf(PO_PENDING))
+
+        /** Finance PO-release queue — PRs with a PO entered, awaiting the L2 release. */
+        val FINANCE_RELEASE_FILTER: String = csv(listOf(PO_ENTERED))
+
+        /** Procurement L4-release queue — L2-released PRs awaiting the final L4 release. */
+        val PROCUREMENT_RELEASE_FILTER: String = csv(listOf(L2_RELEASED))
     }
 }

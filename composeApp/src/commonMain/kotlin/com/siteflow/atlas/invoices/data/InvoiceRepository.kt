@@ -38,4 +38,24 @@ class InvoiceRepository(private val api: InvoiceApi) {
                 }
             }
         }
+
+    /** Finance — approve the invoice (SE/GRN confirmed). */
+    suspend fun approve(invoiceId: String): NetworkResult<Unit, ApiError> =
+        api.approve(invoiceId).unwrap()
+
+    /** Finance — reject the invoice. */
+    suspend fun reject(invoiceId: String, reason: String): NetworkResult<Unit, ApiError> =
+        api.reject(invoiceId, reason).unwrap()
+
+    /** Finance — request additional documents. */
+    suspend fun askClarification(invoiceId: String, message: String): NetworkResult<Unit, ApiError> =
+        api.askClarification(invoiceId, message).unwrap()
+
+    private fun NetworkResult<com.siteflow.atlas.invoices.data.dto.InvoiceActionResponseDto, ApiError>.unwrap(): NetworkResult<Unit, ApiError> =
+        when (this) {
+            is NetworkResult.Error -> this
+            is NetworkResult.Success ->
+                if (data.success) NetworkResult.Success(Unit)
+                else NetworkResult.Error(ApiError(-1, data.error ?: data.errorCode ?: AppStrings.ERROR_GENERIC))
+        }
 }
