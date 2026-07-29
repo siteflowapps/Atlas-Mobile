@@ -27,20 +27,14 @@
         <key>NSLocationWhenInUseUsageDescription</key>
         <string>Location is required to capture site coordinates</string>
 
-        <!-- 🔓 Allow HTTP for backend IP -->
-        <key>NSAppTransportSecurity</key>
+        <!-- Launch screen background -->
+        <key>UILaunchScreen</key>
         <dict>
-            <key>NSExceptionDomains</key>
-            <dict>
-                <key>65.2.82.192</key>
-                <dict>
-                    <key>NSExceptionAllowsInsecureHTTPLoads</key>
-                    <true/>
-                    <key>NSIncludesSubdomains</key>
-                    <false/>
-                </dict>
-            </dict>
+            <key>UIColorName</key>
+            <string>LaunchBackground</string>
         </dict>
+
+        <!-- All API hosts use HTTPS — no ATS exceptions needed -->
 
     </dict>
 </plist>

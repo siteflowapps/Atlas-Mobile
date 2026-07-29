@@ -2,7 +2,7 @@ import SwiftUI
 import ComposeApp
 
 @main
-struct CDOApp: App {
+struct AtlasApp: App {
 
     init() {
         KoinInitializer().start(

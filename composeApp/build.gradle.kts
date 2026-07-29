@@ -65,6 +65,7 @@ kotlin {
 
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
+            implementation(libs.core.splashscreen)
 
             implementation(libs.ktor.client.okhttp)
 
@@ -86,11 +87,11 @@ kotlin {
 
 
 android {
-    namespace = "com.siteflow.cdo"
+    namespace = "com.siteflow.atlas"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.siteflow.cdo"
+        applicationId = "com.siteflow.atlas"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
