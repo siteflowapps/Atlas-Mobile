@@ -38,6 +38,8 @@ data class AppColorTokens(
     // ── States ────────────────────────────────────────────
     val success: Color,
     val error: Color,
+    val warning: Color,
+    val info: Color,
 
     // ── Accent & Icons ────────────────────────────────────
     val accent: Color,
@@ -72,6 +74,8 @@ val LightAppColors = AppColorTokens(
 
     success               = Color(0xFF16A34A),
     error                 = Color(0xFFDC2626),
+    warning               = Color(0xFFD97706),   // amber (light)
+    info                  = Color(0xFF2563EB),   // blue (light)
 
     accent                = Color(0xFF4A90E2),
     iconContainer         = Color(0xFF4A90E2),
@@ -105,6 +109,8 @@ val DarkAppColors = AppColorTokens(
 
     success               = AppColors.statusMint,      // #6FD9B0
     error                 = AppColors.statusCoral,     // #E26A6A
+    warning               = AppColors.statusAmber,     // #E4B96B
+    info                  = AppColors.statusSapBlue,   // #2EA8E3
 
     accent                = AppColors.brandPrimary,    // #4A90E2
     iconContainer         = AppColors.darkElevated,    // #1A2540

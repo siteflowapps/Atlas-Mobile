@@ -35,11 +35,15 @@ class LoginViewModel(
     }
 
     private fun updateEmail(value: String) {
-        _state.update { it.copy(email = value, error = null).recompute() }
+        // Trim so a stray leading/trailing space (common from soft-keyboard
+        // autocomplete/paste) doesn't fail email validation or the login call.
+        _state.update { it.copy(email = value.trim(), error = null).recompute() }
     }
 
     private fun updatePassword(value: String) {
-        _state.update { it.copy(password = value, error = null).recompute() }
+        // Trim leading/trailing whitespace (soft keyboards often append a space),
+        // which the backend would otherwise reject as invalid credentials.
+        _state.update { it.copy(password = value.trim(), error = null).recompute() }
     }
 
     private fun submit() {

@@ -15,10 +15,12 @@ enum class UserRole {
     @SerialName("CATEGORY_LEAD")       CATEGORY_LEAD,
     @SerialName("PO_CREATION")         PO_CREATION,
     @SerialName("FINANCE")             FINANCE,
-    @SerialName("PROCUREMENT")         PROCUREMENT,
+    // Procurement is split server-side: negotiation (pre-PR) vs L4 PO release (post-PO).
+    @SerialName("PROCUREMENT_NEGOTIATION") PROCUREMENT_NEGOTIATION,
+    @SerialName("PROCUREMENT_PO_RELEASE")  PROCUREMENT_PO_RELEASE,
     @SerialName("VENDOR")              VENDOR,
 
-    /** Any role not supported in the mobile app (e.g. CMO, CFO, SYSTEM_ADMIN). */
+    /** Any role not supported in the mobile app (e.g. CMO, CFO, SUPER_ADMIN). */
     UNKNOWN,
 }
 
